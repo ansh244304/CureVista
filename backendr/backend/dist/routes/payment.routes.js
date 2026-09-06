@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middlewares_1 = require("../middlewares/auth.middlewares");
+const payment_controllers_1 = require("../controllers/payment.controllers");
+const router = (0, express_1.Router)();
+router.post("/payments/webhook", payment_controllers_1.paymentWebhook);
+router.use(auth_middlewares_1.authMiddleware);
+router.post("/payments/create-order", payment_controllers_1.createPaymentOrder);
+router.post("/payments/verify", payment_controllers_1.verifyPayment);
+exports.default = router;

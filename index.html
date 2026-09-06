@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>WebRTC Video Loopback Demo</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; background: #0f1115; color: #e6e6e6; }
+  h1 { font-size: 20px; }
+  p { color: #aaa; font-size: 14px; }
+  button { background: #4f7cff; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-size: 14px; cursor: pointer; margin-bottom: 16px; }
+  button:disabled { background: #333; cursor: not-allowed; }
+  .videos { display: flex; gap: 16px; margin-bottom: 16px; }
+  .video-box { flex: 1; }
+  .video-box h3 { font-size: 13px; color: #888; margin: 0 0 6px; font-weight: normal; }
+  video { width: 100%; background: #000; border-radius: 8px; border: 1px solid #333; }
+  #log { background: #1a1d24; border: 1px solid #333; border-radius: 8px; padding: 12px; height: 180px; overflow-y: auto; font-family: monospace; font-size: 12px; white-space: pre-wrap; line-height: 1.5; color: #7fd47f; }
+</style>
+</head>
+<body>
+
+<h1>WebRTC Video Loopback Demo</h1>
+<p>peerA gets your camera and sends the video track to peerB over a real RTCPeerConnection (offer/answer/ICE still happen exactly like a real call — they're just both running in this one page).</p>
+
+<button id="startBtn">Start Camera + Connect</button>
+
+<div class="videos">
+  <div class="video-box">
+    <h3>Local (your camera, straight from getUserMedia)</h3>
+    <video id="localVideo" autoplay playsinline muted></video>
+  </div>
+  <div class="video-box">
+    <h3>Remote (peerB's video — arrived via WebRTC)</h3>
+    <video id="remoteVideo" autoplay playsinline></video>
+  </div>
+</div>
+
+<div id="log"></div>
+
+<script>
+const log = document.getElementById('log');
+function print(msg) {
+  const line = document.createElement('div');
+  line.textContent = msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+document.getElementById('startBtn').addEventListener('click', start);
+
+async function start() {
+  document.getElementById('startBtn').disabled = true;
+
+  const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const peerA = new RTCPeerConnection(config);
+  const peerB = new RTCPeerConnection(config);
+  print('Created peerA and peerB');
+
+  // Forward ICE candidates between the two (stand-in for a signaling server)
+  peerA.onicecandidate = (e) => e.candidate && peerB.addIceCandidate(e.candidate);
+  peerB.onicecandidate = (e) => e.candidate && peerA.addIceCandidate(e.candidate);
+
+  // 1. Get camera + mic
+  print('Requesting camera access...');
+  const localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  document.getElementById('localVideo').srcObject = localStream;
+  print('Got local stream, showing in left video element');
+
+  // 2. Add each track (video, audio) from the local stream to peerA's connection.
+  // This is what actually causes peerA to offer to SEND this media.
+  localStream.getTracks().forEach(track => peerA.addTrack(track, localStream));
+  print('Added local tracks to peerA (this is what makes peerA "send" video)');
+
+  // 3. When peerB receives tracks from peerA, show them in the remote <video>
+  peerB.ontrack = (event) => {
+    print('peerB received a track: ' + event.track.kind);
+    const remoteVideo = document.getElementById('remoteVideo');
+    if (!remoteVideo.srcObject) remoteVideo.srcObject = new MediaStream();
+    remoteVideo.srcObject.addTrack(event.track);
+  };
+
+  // 4. Standard offer/answer exchange (identical shape to any WebRTC app)
+  const offer = await peerA.createOffer();
+  await peerA.setLocalDescription(offer);
+  print('peerA created offer');
+
+  await peerB.setRemoteDescription(offer);
+  const answer = await peerB.createAnswer();
+  await peerB.setLocalDescription(answer);
+  print('peerB created answer');
+
+  await peerA.setRemoteDescription(answer);
+  print('Offer/answer exchange complete — waiting for ICE to connect...');
+
+  peerA.onconnectionstatechange = () => {
+    print('peerA connection state: ' + peerA.connectionState);
+  };
+}
+</script>
+
+</body>
+</html>

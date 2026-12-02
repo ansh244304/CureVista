@@ -1,17 +1,16 @@
 // src/pages/Doctors/DoctorListPage.tsx
 
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowRight,
-  Stethoscope,
   Search,
   SlidersHorizontal,
   Star,
+  Building2,
   MapPin,
   BriefcaseMedical,
   IndianRupee,
   X,
+  BadgeCheck,
 } from "lucide-react";
 
 import useDoctors from "../../hooks/useDoctors";
@@ -19,6 +18,11 @@ import useDoctors from "../../hooks/useDoctors";
 import LoadingState from "../../components/common/LoadingState";
 import ErrorState from "../../components/common/ErrorState";
 import EmptyState from "../../components/common/EmptyState";
+
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { LinkButton } from "../../components/ui/Button";
+import { Field, Input, Select } from "../../components/ui/Input";
+import { formatCurrency } from "../../utils/formatCurrency";
 
 type SortOption = "hospital" | "rating" | "experience" | "fee";
 
@@ -135,48 +139,41 @@ export default function DoctorListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-12">
+    <div className="cv-fade-in">
+      <PageHeader
+        eyebrow="CureVista"
+        title="Find Doctors"
+        subtitle="Find experienced doctors and healthcare specialists at trusted hospitals."
+      />
 
-      <div className="mx-auto max-w-7xl">
-
-        {/* HEADER */}
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900">
-            Find Doctors
-          </h1>
-
-          <p className="mt-3 text-slate-500">
-            Find experienced doctors and healthcare
-            specialists at trusted hospitals.
-          </p>
-        </div>
+      <div className="cv-container py-10 sm:py-14">
 
         {/* SEARCH + FILTER */}
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="cv-card p-4 sm:p-5">
 
           <div className="flex flex-col gap-3 md:flex-row">
 
             {/* SEARCH */}
             <div className="relative flex-1">
 
-              <Search
-                className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-              />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
 
-              <input
+              <Input
                 type="text"
                 value={search}
                 onChange={(e) =>
                   setSearch(e.target.value)
                 }
                 placeholder="Search doctor, specialization, hospital..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-12 pr-10 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                className="pl-12 pr-10"
               />
 
               {search && (
                 <button
+                  type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -186,15 +183,14 @@ export default function DoctorListPage() {
 
             {/* FILTER BUTTON */}
             <button
+              type="button"
               onClick={() =>
                 setShowFilters(!showFilters)
               }
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="cv-btn-outline"
             >
               <SlidersHorizontal className="h-4 w-4" />
-
               Filters
-
             </button>
 
           </div>
@@ -205,21 +201,14 @@ export default function DoctorListPage() {
 
               <div className="grid gap-4 md:grid-cols-2">
 
-                {/* SORT BY */}
-                <div>
-
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Sort doctors by
-                  </label>
-
-                  <select
+                <Field label="Sort doctors by">
+                  <Select
                     value={sortBy}
                     onChange={(e) =>
                       setSortBy(
                         e.target.value as SortOption
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-500"
                   >
                     <option value="rating">
                       Rating
@@ -236,18 +225,11 @@ export default function DoctorListPage() {
                     <option value="hospital">
                       Hospital Name
                     </option>
-                  </select>
+                  </Select>
+                </Field>
 
-                </div>
-
-                {/* ORDER */}
-                <div>
-
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Order
-                  </label>
-
-                  <select
+                <Field label="Order">
+                  <Select
                     value={sortOrder}
                     onChange={(e) =>
                       setSortOrder(
@@ -256,7 +238,6 @@ export default function DoctorListPage() {
                           | "desc"
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-500"
                   >
                     <option value="desc">
                       Highest → Lowest
@@ -265,16 +246,16 @@ export default function DoctorListPage() {
                     <option value="asc">
                       Lowest → Highest
                     </option>
-                  </select>
-
-                </div>
+                  </Select>
+                </Field>
 
               </div>
 
               {/* CLEAR */}
               <button
+                type="button"
                 onClick={clearFilters}
-                className="mt-4 text-sm font-medium text-teal-600 hover:text-teal-700"
+                className="mt-4 text-sm font-semibold text-brand-600 transition hover:text-brand-700"
               >
                 Clear filters
               </button>
@@ -285,11 +266,11 @@ export default function DoctorListPage() {
         </div>
 
         {/* RESULT COUNT */}
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
 
           <p className="text-sm text-slate-500">
             Showing{" "}
-            <span className="font-semibold text-slate-800">
+            <span className="font-bold text-slate-800">
               {filteredDoctors.length}
             </span>{" "}
             doctors
@@ -298,8 +279,8 @@ export default function DoctorListPage() {
           {search && (
             <p className="text-sm text-slate-500">
               Search results for{" "}
-              <span className="font-semibold text-slate-800">
-                "{search}"
+              <span className="font-bold text-slate-800">
+                &ldquo;{search}&rdquo;
               </span>
             </p>
           )}
@@ -308,11 +289,13 @@ export default function DoctorListPage() {
 
         {/* NO SEARCH RESULTS */}
         {filteredDoctors.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-12 text-center">
+          <div className="cv-card mt-6 p-10 text-center sm:p-12">
 
-            <Search className="mx-auto h-10 w-10 text-slate-300" />
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+              <Search className="h-6 w-6" />
+            </span>
 
-            <h2 className="mt-4 text-xl font-bold text-slate-800">
+            <h2 className="mt-4 text-xl font-bold text-slate-900">
               No doctors found
             </h2>
 
@@ -322,8 +305,9 @@ export default function DoctorListPage() {
             </p>
 
             <button
+              type="button"
               onClick={clearFilters}
-              className="mt-5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
+              className="mt-5 cv-btn"
             >
               Clear Search
             </button>
@@ -332,143 +316,115 @@ export default function DoctorListPage() {
         ) : (
 
           /* DOCTOR GRID */
-          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {filteredDoctors.map((doctor) => (
 
               <div
                 key={doctor.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                className="group cv-card-hover flex flex-col p-6"
               >
 
                 {/* DOCTOR HEADER */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-4">
 
                   {doctor.user?.image ? (
                     <img
                       src={doctor.user.image}
                       alt={doctor.user.name}
-                      className="h-16 w-16 rounded-full object-cover ring-2 ring-teal-50"
+                      className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 ring-brand-100"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-600">
-                      <Stethoscope className="h-7 w-7" />
-                    </div>
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-bold text-white">
+                      {doctor.user?.name?.charAt(0) || "D"}
+                    </span>
                   )}
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
 
-                    <h2 className="truncate font-bold text-slate-900">
-                      Dr. {doctor.user?.name || "Doctor"}
-                    </h2>
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="truncate font-bold text-slate-900">
+                        Dr. {doctor.user?.name || "Doctor"}
+                      </h2>
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-brand-500" />
+                    </div>
 
-                    <p className="mt-1 text-sm font-medium text-teal-600">
+                    <p className="mt-1 truncate text-sm font-medium text-brand-700">
                       {doctor.specialization}
                     </p>
 
-                  </div>
-
-                </div>
-
-                {/* RATING */}
-                <div className="mt-5 flex items-center gap-2">
-
-                  <div className="flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1">
-
-                    <Star
-                      className="h-4 w-4 fill-amber-400 text-amber-400"
-                    />
-
-                    <span className="text-sm font-bold text-amber-700">
-                      {doctor.rating
-                        ? doctor.rating.toFixed(1)
-                        : "0.0"}
-                    </span>
-
-                  </div>
-
-                  <span className="text-xs text-slate-400">
-                    Doctor Rating
-                  </span>
-
-                </div>
-
-                {/* HOSPITAL */}
-                <div className="mt-5 rounded-xl bg-slate-50 p-3">
-
-                  <div className="flex items-start gap-3">
-
-                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
-
-                    <div>
-
-                      <p className="text-xs text-slate-400">
-                        Hospital
-                      </p>
-
-                      <p className="mt-0.5 font-semibold text-slate-800">
-                        {doctor.hospital?.name ||
-                          "Hospital not available"}
-                      </p>
-
+                    <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-slate-500">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <span className="truncate">
+                        {doctor.hospital?.name || "Partner hospital"}
+                      </span>
                       {doctor.hospital?.city && (
-                        <p className="text-xs text-slate-500">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-slate-400">
+                          · <MapPin className="h-3 w-3" />
                           {doctor.hospital.city}
-                        </p>
+                        </span>
                       )}
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-                {/* DETAILS */}
-                <div className="mt-5 grid grid-cols-2 gap-3">
-
-                  <div className="rounded-xl border border-slate-100 p-3">
-
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <BriefcaseMedical className="h-4 w-4" />
-
-                      <span className="text-xs">
-                        Experience
-                      </span>
-                    </div>
-
-                    <p className="mt-1 font-bold text-slate-800">
-                      {doctor.experienceYrs} years
-                    </p>
-
-                  </div>
-
-                  <div className="rounded-xl border border-slate-100 p-3">
-
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <IndianRupee className="h-4 w-4" />
-
-                      <span className="text-xs">
-                        Consultation
-                      </span>
-                    </div>
-
-                    <p className="mt-1 font-bold text-slate-800">
-                      ₹{doctor.consultationFee}
                     </p>
 
                   </div>
 
                 </div>
 
-                {/* VIEW DOCTOR */}
-                <Link
-                  to={`/doctors/${doctor.id}`}
-                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
-                >
-                  View Doctor
+                {/* STAT TILES */}
+                <div className="mt-5 grid grid-cols-3 divide-x divide-slate-100 rounded-xl bg-slate-50 py-3 text-center ring-1 ring-slate-100">
 
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                  <div className="px-1">
+                    <div className="flex items-center justify-center gap-1 text-slate-400">
+                      <BriefcaseMedical className="h-3.5 w-3.5" />
+                      <span className="text-[11px]">Experience</span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                      {doctor.experienceYrs} yrs
+                    </p>
+                  </div>
+
+                  <div className="px-1">
+                    <div className="flex items-center justify-center gap-1 text-slate-400">
+                      <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" />
+                      <span className="text-[11px]">Rating</span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                      {doctor.rating ? doctor.rating.toFixed(1) : "New"}
+                    </p>
+                  </div>
+
+                  <div className="px-1">
+                    <div className="flex items-center justify-center gap-1 text-slate-400">
+                      <IndianRupee className="h-3.5 w-3.5" />
+                      <span className="text-[11px]">Fee</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                      {formatCurrency(doctor.consultationFee)}
+                    </p>
+                  </div>
+
+                </div>
+
+                {/* ACTIONS */}
+                <div className="mt-auto space-y-3 pt-5">
+
+                  <LinkButton
+                    to={`/doctors/${doctor.id}`}
+                    variant="primary"
+                    className="w-full"
+                  >
+                    View profile
+                  </LinkButton>
+
+                  <LinkButton
+                    to={`/appointments/${doctor.id}`}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Book appointment
+                  </LinkButton>
+
+                </div>
 
               </div>
 
@@ -479,7 +435,6 @@ export default function DoctorListPage() {
         )}
 
       </div>
-
     </div>
   );
 }

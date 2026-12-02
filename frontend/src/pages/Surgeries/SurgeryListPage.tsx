@@ -1,10 +1,7 @@
 // src/pages/Surgeries/SurgeryListPage.tsx
 
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Scissors,
-} from "lucide-react";
+import { ArrowRight, Scissors } from "lucide-react";
 
 import useSurgeries from "../../hooks/useSurgeries";
 
@@ -12,13 +9,12 @@ import LoadingState from "../../components/common/LoadingState";
 import ErrorState from "../../components/common/ErrorState";
 import EmptyState from "../../components/common/EmptyState";
 
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { Chip } from "../../components/ui/Badge";
+import { formatCurrency } from "../../utils/formatCurrency";
+
 export default function SurgeryListPage() {
-  const {
-    surgeries,
-    loading,
-    error,
-    reload,
-  } = useSurgeries();
+  const { surgeries, loading, error, reload } = useSurgeries();
 
   if (loading) {
     return <LoadingState />;
@@ -44,79 +40,60 @@ export default function SurgeryListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-12">
+    <div className="cv-fade-in">
+      <PageHeader
+        eyebrow="CureVista"
+        title="Surgeries"
+        subtitle="Explore treatments and compare hospital costs."
+      />
 
-      <div className="mx-auto max-w-7xl">
-
-        {/* HEADER */}
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-
-          <div>
-            <p className="font-semibold text-teal-600">
-              CUREVISTA
-            </p>
-
-            <h1 className="mt-2 text-4xl font-bold text-slate-900">
-              Surgeries
-            </h1>
-
-            <p className="mt-3 text-slate-500">
-              Explore treatments and compare hospital costs.
-            </p>
-          </div>
-
-        </div>
-
-        {/* SURGERY CARDS */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {surgeries.map((surgery) => (
-
-            <div
-              key={surgery.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-
-              {/* ICON */}
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-                <Scissors className="h-6 w-6" />
-              </div>
-
-              {/* CATEGORY */}
-              <p className="mt-5 text-sm font-medium text-teal-600">
-                {surgery.category}
-              </p>
-
-              {/* NAME */}
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
-                {surgery.name}
-              </h2>
-
-              {/* DESCRIPTION */}
-              {surgery.description && (
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
-                  {surgery.description}
-                </p>
-              )}
-
-              {/* COMPARE BUTTON */}
+      <div className="cv-container py-10 sm:py-14">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {surgeries.map((surgery) => {
+            return (
               <Link
+                key={surgery.id}
                 to={`/surgeries/${surgery.id}/compare`}
-                className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+                className="cv-card-hover group flex flex-col"
               >
-                Compare Hospitals
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                  <Scissors className="h-6 w-6" />
+                </div>
 
-                <ArrowRight className="h-4 w-4" />
+                <div className="mt-5">
+                  <Chip>{surgery.category}</Chip>
+                </div>
+
+                <h2 className="mt-3 text-xl font-bold text-slate-900">
+                  {surgery.name}
+                </h2>
+
+                {surgery.description && (
+                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
+                    {surgery.description}
+                  </p>
+                )}
+
+                <div className="mt-auto pt-6">
+                  {typeof surgery.basePrice === "number" && (
+                    <p className="text-sm text-slate-500">
+                      From{" "}
+                      <span className="font-bold text-slate-900">
+                        {formatCurrency(surgery.basePrice)}
+                      </span>
+                    </p>
+                  )}
+
+                  <span className="mt-4 flex items-center gap-2 text-sm font-semibold text-brand-700 transition group-hover:gap-3">
+                    Compare prices
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
               </Link>
-
-            </div>
-
-          ))}
-
+            );
+          })}
         </div>
-
       </div>
-
     </div>
   );
 }

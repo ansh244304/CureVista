@@ -1,5 +1,3 @@
-// src/pages/Reports/UploadReportsPage.tsx
-
 import { useState } from "react";
 import type {
   ChangeEvent,
@@ -10,15 +8,19 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import {
-  IconUpload,
-  IconFileText,
-  IconPhoto,
-  IconX,
-  IconCheck,
-  IconArrowLeft,
-} from "@tabler/icons-react";
+  Upload,
+  FileText,
+  Image as ImageIcon,
+  X,
+  CheckCircle,
+  ArrowLeft,
+} from "lucide-react";
 
 import { uploadReport } from "../../api/reportApi";
+
+import { Button } from "../../components/ui/Button";
+import { Field, Input } from "../../components/ui/Input";
+import { cn } from "../../utils/cn";
 
 export default function UploadReportsPage() {
   const navigate = useNavigate();
@@ -275,22 +277,8 @@ export default function UploadReportsPage() {
   // ==========================================
 
   return (
-    <main
-      className="
-        min-h-screen
-        bg-slate-50
-        px-4
-        py-10
-        sm:px-6
-        lg:px-8
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-3xl
-        "
-      >
+    <main className="cv-fade-in min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
 
         {/* BACK BUTTON */}
 
@@ -299,99 +287,33 @@ export default function UploadReportsPage() {
           onClick={() =>
             navigate(-1)
           }
-          className="
-            mb-6
-            flex
-            items-center
-            gap-2
-            text-sm
-            font-semibold
-            text-slate-600
-            transition
-            hover:text-teal-600
-          "
+          className="mb-6 flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-brand-600"
         >
-          <IconArrowLeft
-            className="h-4 w-4"
-          />
+          <ArrowLeft className="h-4 w-4" />
 
           Back
         </button>
 
         {/* MAIN CARD */}
 
-        <div
-          className="
-            overflow-hidden
-            rounded-3xl
-            border
-            border-slate-200
-            bg-white
-            shadow-sm
-          "
-        >
+        <div className="cv-card overflow-hidden p-0">
 
           {/* HEADER */}
 
-          <div
-            className="
-              border-b
-              border-slate-100
-              px-6
-              py-7
-              sm:px-8
-            "
-          >
-            <div
-              className="
-                flex
-                h-12
-                w-12
-                items-center
-                justify-center
-                rounded-2xl
-                bg-teal-50
-                text-teal-600
-              "
-            >
-              <IconFileText
-                className="h-6 w-6"
-              />
+          <div className="border-b border-slate-100 bg-gradient-to-b from-brand-50/70 to-white px-6 py-8 sm:px-8">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-600">
+              <FileText className="h-6 w-6" />
             </div>
 
-            <p
-              className="
-                mt-5
-                text-sm
-                font-semibold
-                uppercase
-                tracking-wide
-                text-teal-600
-              "
-            >
-              Medical Records
+            <p className="cv-eyebrow mt-5">
+              Medical records
             </p>
 
-            <h1
-              className="
-                mt-2
-                text-3xl
-                font-bold
-                text-[#0B2942]
-              "
-            >
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
               Upload Reports
             </h1>
 
-            <p
-              className="
-                mt-3
-                max-w-xl
-                text-sm
-                leading-6
-                text-slate-500
-              "
-            >
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">
               Upload your medical reports,
               prescriptions, test results or
               other healthcare documents.
@@ -400,36 +322,13 @@ export default function UploadReportsPage() {
 
           {/* BODY */}
 
-          <div
-            className="
-              px-6
-              py-7
-              sm:px-8
-            "
-          >
+          <div className="px-6 py-7 sm:px-8">
 
             {/* SUCCESS */}
 
             {success && (
-              <div
-                className="
-                  mb-6
-                  flex
-                  items-center
-                  gap-3
-                  rounded-xl
-                  border
-                  border-green-200
-                  bg-green-50
-                  p-4
-                  text-sm
-                  font-medium
-                  text-green-700
-                "
-              >
-                <IconCheck
-                  className="h-5 w-5 shrink-0"
-                />
+              <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">
+                <CheckCircle className="h-5 w-5 shrink-0" />
 
                 {success}
               </div>
@@ -438,19 +337,7 @@ export default function UploadReportsPage() {
             {/* ERROR */}
 
             {error && (
-              <div
-                className="
-                  mb-6
-                  rounded-xl
-                  border
-                  border-red-200
-                  bg-red-50
-                  p-4
-                  text-sm
-                  font-medium
-                  text-red-600
-                "
-              >
+              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
                 {error}
               </div>
             )}
@@ -460,119 +347,28 @@ export default function UploadReportsPage() {
               className="space-y-6"
             >
 
-              {/* REPORT TITLE */}
-
-              <div>
-                <label
-                  htmlFor="title"
-                  className="
-                    mb-2
-                    block
-                    text-sm
-                    font-semibold
-                    text-slate-700
-                  "
-                >
-                  Report Title
-                </label>
-
-                <input
-                  id="title"
-                  type="text"
-                  value={title}
-                  onChange={(event) =>
-                    setTitle(event.target.value)
-                  }
-                  placeholder="e.g. Blood Test Report"
-                  className="
-                    w-full
-                    rounded-xl
-                    border
-                    border-slate-200
-                    bg-white
-                    px-4
-                    py-3
-                    text-sm
-                    text-slate-800
-                    outline-none
-                    transition
-                    placeholder:text-slate-400
-                    focus:border-teal-500
-                    focus:ring-2
-                    focus:ring-teal-100
-                  "
-                />
-              </div>
-
               {/* SELECT FILE */}
 
               {!file && (
                 <label
                   htmlFor="report"
-                  className="
-                    flex
-                    cursor-pointer
-                    flex-col
-                    items-center
-                    justify-center
-                    rounded-2xl
-                    border-2
-                    border-dashed
-                    border-slate-200
-                    bg-slate-50
-                    px-6
-                    py-14
-                    text-center
-                    transition
-                    hover:border-teal-400
-                    hover:bg-teal-50/40
-                  "
+                  className={cn(
+                    "flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/30 px-6 py-14 text-center transition hover:border-brand-400 hover:bg-brand-50/60"
+                  )}
                 >
-                  <div
-                    className="
-                      flex
-                      h-16
-                      w-16
-                      items-center
-                      justify-center
-                      rounded-full
-                      bg-teal-100
-                      text-teal-600
-                    "
-                  >
-                    <IconUpload
-                      className="h-8 w-8"
-                    />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                    <Upload className="h-8 w-8" />
                   </div>
 
-                  <h2
-                    className="
-                      mt-5
-                      text-lg
-                      font-semibold
-                      text-slate-800
-                    "
-                  >
+                  <h2 className="mt-5 text-lg font-semibold text-slate-800">
                     Choose your report
                   </h2>
 
-                  <p
-                    className="
-                      mt-2
-                      text-sm
-                      text-slate-500
-                    "
-                  >
+                  <p className="mt-2 text-sm text-slate-500">
                     Click to browse files
                   </p>
 
-                  <p
-                    className="
-                      mt-3
-                      text-xs
-                      text-slate-400
-                    "
-                  >
+                  <p className="mt-3 text-xs text-slate-400">
                     JPG, PNG or PDF • Maximum 10 MB
                   </p>
 
@@ -593,86 +389,48 @@ export default function UploadReportsPage() {
                 </label>
               )}
 
+              {/* REPORT TITLE */}
+
+              <Field
+                label="Report Title"
+                htmlFor="title"
+              >
+                <Input
+                  id="title"
+                  type="text"
+                  value={title}
+                  onChange={(event) =>
+                    setTitle(event.target.value)
+                  }
+                  placeholder="e.g. Blood Test Report"
+                />
+              </Field>
+
               {/* SELECTED FILE */}
 
               {file && (
-                <div
-                  className="
-                    overflow-hidden
-                    rounded-2xl
-                    border
-                    border-slate-200
-                    bg-slate-50
-                  "
-                >
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
 
                   {/* FILE INFO */}
 
-                  <div
-                    className="
-                      flex
-                      items-center
-                      justify-between
-                      gap-4
-                      border-b
-                      border-slate-200
-                      p-4
-                    "
-                  >
-                    <div
-                      className="
-                        flex
-                        min-w-0
-                        items-center
-                        gap-3
-                      "
-                    >
-                      <div
-                        className="
-                          flex
-                          h-11
-                          w-11
-                          shrink-0
-                          items-center
-                          justify-center
-                          rounded-xl
-                          bg-white
-                          text-teal-600
-                          shadow-sm
-                        "
-                      >
+                  <div className="flex items-center justify-between gap-4 border-b border-slate-200 p-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
                         {file.type.startsWith(
                           "image/"
                         ) ? (
-                          <IconPhoto
-                            className="h-5 w-5"
-                          />
+                          <ImageIcon className="h-5 w-5" />
                         ) : (
-                          <IconFileText
-                            className="h-5 w-5"
-                          />
+                          <FileText className="h-5 w-5" />
                         )}
                       </div>
 
                       <div className="min-w-0">
-                        <p
-                          className="
-                            truncate
-                            text-sm
-                            font-semibold
-                            text-slate-800
-                          "
-                        >
+                        <p className="truncate text-sm font-semibold text-slate-800">
                           {file.name}
                         </p>
 
-                        <p
-                          className="
-                            mt-1
-                            text-xs
-                            text-slate-400
-                          "
-                        >
+                        <p className="mt-1 text-xs text-slate-400">
                           {formatFileSize(
                             file.size
                           )}
@@ -685,47 +443,21 @@ export default function UploadReportsPage() {
                     <button
                       type="button"
                       onClick={removeFile}
-                      className="
-                        flex
-                        h-9
-                        w-9
-                        shrink-0
-                        items-center
-                        justify-center
-                        rounded-full
-                        text-slate-400
-                        transition
-                        hover:bg-red-50
-                        hover:text-red-500
-                      "
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                       aria-label="Remove file"
                     >
-                      <IconX
-                        className="h-5 w-5"
-                      />
+                      <X className="h-5 w-5" />
                     </button>
                   </div>
 
                   {/* IMAGE PREVIEW */}
 
                   {preview && (
-                    <div
-                      className="
-                        bg-white
-                        p-4
-                      "
-                    >
+                    <div className="bg-white p-4">
                       <img
                         src={preview}
                         alt="Report preview"
-                        className="
-                          mx-auto
-                          max-h-[500px]
-                          w-auto
-                          max-w-full
-                          rounded-xl
-                          object-contain
-                        "
+                        className="mx-auto max-h-[500px] w-auto max-w-full rounded-xl object-contain"
                       />
                     </div>
                   )}
@@ -733,53 +465,16 @@ export default function UploadReportsPage() {
                   {/* PDF PREVIEW */}
 
                   {!preview && (
-                    <div
-                      className="
-                        flex
-                        flex-col
-                        items-center
-                        justify-center
-                        bg-white
-                        px-6
-                        py-12
-                        text-center
-                      "
-                    >
-                      <div
-                        className="
-                          flex
-                          h-14
-                          w-14
-                          items-center
-                          justify-center
-                          rounded-full
-                          bg-red-50
-                          text-red-500
-                        "
-                      >
-                        <IconFileText
-                          className="h-7 w-7"
-                        />
+                    <div className="flex flex-col items-center justify-center bg-white px-6 py-12 text-center">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
+                        <FileText className="h-7 w-7" />
                       </div>
 
-                      <p
-                        className="
-                          mt-4
-                          text-sm
-                          font-semibold
-                          text-slate-700
-                        "
-                      >
+                      <p className="mt-4 text-sm font-semibold text-slate-700">
                         PDF report selected
                       </p>
 
-                      <p
-                        className="
-                          mt-1
-                          text-xs
-                          text-slate-400
-                        "
-                      >
+                      <p className="mt-1 text-xs text-slate-400">
                         File will be uploaded securely.
                       </p>
                     </div>
@@ -790,89 +485,38 @@ export default function UploadReportsPage() {
               {/* UPLOAD BUTTON */}
 
               {file && (
-                <button
+                <Button
                   type="submit"
+                  size="lg"
                   disabled={loading}
-                  className="
-                    flex
-                    w-full
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-xl
-                    bg-teal-600
-                    px-5
-                    py-4
-                    text-sm
-                    font-semibold
-                    text-white
-                    shadow-lg
-                    shadow-teal-600/20
-                    transition
-                    hover:bg-teal-700
-                    disabled:cursor-not-allowed
-                    disabled:opacity-60
-                  "
+                  className="w-full"
                 >
                   {loading ? (
                     <>
-                      <span
-                        className="
-                          h-5
-                          w-5
-                          animate-spin
-                          rounded-full
-                          border-2
-                          border-white/40
-                          border-t-white
-                        "
-                      />
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
 
                       Uploading...
                     </>
                   ) : (
                     <>
-                      <IconUpload
-                        className="h-5 w-5"
-                      />
+                      <Upload className="h-5 w-5" />
 
                       Upload Report
                     </>
                   )}
-                </button>
+                </Button>
               )}
 
             </form>
 
             {/* INFORMATION */}
 
-            <div
-              className="
-                mt-7
-                rounded-2xl
-                bg-slate-50
-                p-5
-              "
-            >
-              <p
-                className="
-                  text-sm
-                  font-semibold
-                  text-slate-700
-                "
-              >
+            <div className="mt-7 rounded-2xl bg-navy-50 p-5">
+              <p className="text-sm font-semibold text-navy-800">
                 Supported documents
               </p>
 
-              <ul
-                className="
-                  mt-3
-                  space-y-2
-                  text-xs
-                  leading-5
-                  text-slate-500
-                "
-              >
+              <ul className="mt-3 space-y-2 text-xs leading-5 text-navy-600">
                 <li>
                   • Blood test reports
                 </li>

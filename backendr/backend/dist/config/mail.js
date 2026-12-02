@@ -4,7 +4,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.transporter = void 0;
+require("dotenv/config");
 const nodemailer_1 = __importDefault(require("nodemailer"));
+console.log("EMAIL:", process.env.EMAIL);
+console.log("APP_PASSWORD EXISTS:", !!process.env.APP_PASSWORD);
 exports.transporter = nodemailer_1.default.createTransport({
     service: "gmail",
     auth: {

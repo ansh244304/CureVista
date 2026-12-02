@@ -1,5 +1,3 @@
-// src/pages/Profile/ProfilePage.tsx
-
 import {
   useEffect,
   useRef,
@@ -9,12 +7,11 @@ import {
 import {
   User,
   HeartPulse,
-  ShieldCheck,
   Phone,
   Camera,
   Save,
   Upload,
-  LockKeyhole,
+  ShieldCheck,
 } from "lucide-react";
 
 import {
@@ -27,6 +24,11 @@ import {
 } from "../../api/uploadApi";
 
 import { changePassword } from "../../api/authApi";
+
+import { Button } from "../../components/ui/Button";
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { Field, Input, Textarea, Select } from "../../components/ui/Input";
+
 // ==========================================
 // TYPES
 // ==========================================
@@ -86,10 +88,11 @@ export default function ProfilePage() {
   const [uploadingImage, setUploadingImage] =
     useState(false);
 
-const [currentPassword, setCurrentPassword] = useState("");
-const [newPassword, setNewPassword] = useState("");
-const [confirmPassword, setConfirmPassword] = useState("");
-const [changingPassword, setChangingPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
+
   // ========================================
   // FILE INPUT REF
   // ========================================
@@ -146,48 +149,49 @@ const [changingPassword, setChangingPassword] = useState(false);
     void loadProfile();
 
   }, []);
-///// UPDATE PASSWORD 
-const handleChangePassword = async () => {
-  if (!currentPassword || !newPassword || !confirmPassword) {
-    alert("Fill all fields");
-    return;
-  }
 
-  if (newPassword !== confirmPassword) {
-    alert("Passwords do not match");
-    return;
-  }
+  ///// UPDATE PASSWORD
+  const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      alert("Fill all fields");
+      return;
+    }
 
-  if (newPassword.length < 8) {
-    alert("Password must be at least 8 characters");
-    return;
-  }
+    if (newPassword !== confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
 
-  try {
-    setChangingPassword(true);
+    if (newPassword.length < 8) {
+      alert("Password must be at least 8 characters");
+      return;
+    }
 
-    await changePassword({
-      currentPassword,
-      newPassword,
-    });
+    try {
+      setChangingPassword(true);
 
-    alert("Password changed successfully");
+      await changePassword({
+        currentPassword,
+        newPassword,
+      });
 
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+      alert("Password changed successfully");
 
-  } catch (error: any) {
-    console.error(error);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
 
-    alert(
-      error?.response?.data?.message ||
-      "Failed to change password"
-    );
-  } finally {
-    setChangingPassword(false);
-  }
-};
+    } catch (error: any) {
+      console.error(error);
+
+      alert(
+        error?.response?.data?.message ||
+        "Failed to change password"
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   // ========================================
   // UPDATE USER FIELD
@@ -513,9 +517,9 @@ const handleChangePassword = async () => {
 
     return (
 
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="cv-fade-in flex min-h-screen items-center justify-center bg-slate-50">
 
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-teal-600" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" />
 
       </div>
 
@@ -532,9 +536,9 @@ const handleChangePassword = async () => {
 
     return (
 
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="cv-fade-in flex min-h-screen items-center justify-center bg-slate-50">
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="cv-card p-8 text-center">
 
           <User className="mx-auto h-10 w-10 text-slate-300" />
 
@@ -559,61 +563,40 @@ const handleChangePassword = async () => {
 
   return (
 
-    <main className="min-h-screen bg-slate-50">
+    <main className="cv-fade-in min-h-screen bg-slate-50">
 
 
       {/* ================================== */}
       {/* HEADER */}
       {/* ================================== */}
 
-      <section className="border-b bg-white">
-
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-
-          <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">
-
-            CureVista
-
-          </p>
-
-
-          <h1 className="mt-2 text-3xl font-bold text-[#0B2942]">
-
-            My Profile
-
-          </h1>
-
-
-          <p className="mt-2 text-slate-500">
-
-            Manage your personal and health information.
-
-          </p>
-
-        </div>
-
-      </section>
+      <PageHeader
+        eyebrow="CureVista"
+        title="My profile"
+        subtitle="Manage your personal and health information."
+      />
 
 
       {/* ================================== */}
       {/* CONTENT */}
       {/* ================================== */}
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <section className="cv-container py-10">
 
-        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
 
 
           {/* ================================= */}
-          {/* PROFILE CARD */}
+          {/* PROFILE SUMMARY CARD */}
           {/* ================================= */}
 
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <aside className="cv-card h-fit lg:sticky lg:top-8">
 
 
             {/* PROFILE IMAGE */}
 
             <div className="flex flex-col items-center">
+
 
               <div className="relative">
 
@@ -625,14 +608,14 @@ const handleChangePassword = async () => {
                   <img
                     src={user.image}
                     alt={user.name}
-                    className="h-28 w-28 rounded-full object-cover ring-4 ring-teal-50"
+                    className="h-28 w-28 rounded-full object-cover ring-4 ring-brand-100"
                   />
 
                 ) : (
 
-                  <div className="flex h-28 w-28 items-center justify-center rounded-full bg-teal-50">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-full bg-brand-50">
 
-                    <User className="h-12 w-12 text-teal-600" />
+                    <User className="h-12 w-12 text-brand-600" />
 
                   </div>
 
@@ -648,7 +631,7 @@ const handleChangePassword = async () => {
                   }
                   disabled={uploadingImage}
                   title="Change profile picture"
-                  className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 text-white shadow-md transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-md transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
 
                   {uploadingImage ? (
@@ -681,7 +664,7 @@ const handleChangePassword = async () => {
 
               {/* NAME */}
 
-              <h2 className="mt-4 text-lg font-bold text-[#0B2942]">
+              <h2 className="mt-4 text-lg font-bold text-slate-900">
 
                 {user.name}
 
@@ -690,7 +673,7 @@ const handleChangePassword = async () => {
 
               {/* EMAIL */}
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 break-all px-4 text-center text-sm text-slate-500">
 
                 {user.email}
 
@@ -699,7 +682,7 @@ const handleChangePassword = async () => {
 
               {/* ROLE */}
 
-              <span className="mt-3 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase text-teal-700">
+              <span className="cv-chip mt-3 bg-brand-50 text-brand-700 ring-1 ring-brand-100">
 
                 {user.role}
 
@@ -714,7 +697,7 @@ const handleChangePassword = async () => {
                   handleOpenFilePicker
                 }
                 disabled={uploadingImage}
-                className="mt-4 flex items-center gap-2 text-sm font-medium text-teal-600 hover:text-teal-700 disabled:opacity-50"
+                className="mt-4 flex items-center gap-2 text-sm font-medium text-brand-600 transition hover:text-brand-700 disabled:opacity-50"
               >
 
                 <Upload className="h-4 w-4" />
@@ -728,21 +711,24 @@ const handleChangePassword = async () => {
             </div>
 
 
-            {/* HEALTH PROFILE */}
+            {/* SAVE BUTTON */}
 
-            <div className="mt-6 border-t pt-5">
+            <div className="mt-6 border-t border-slate-100 pt-5">
 
-              <div className="flex items-center gap-3 text-sm text-slate-500">
+              <Button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="w-full"
+              >
 
-                <HeartPulse className="h-5 w-5 text-teal-600" />
+                <Save className="h-5 w-5" />
 
-                <span>
+                {saving
+                  ? "Saving..."
+                  : "Save Profile"}
 
-                  Health Profile
-
-                </span>
-
-              </div>
+              </Button>
 
             </div>
 
@@ -761,21 +747,25 @@ const handleChangePassword = async () => {
             {/* PERSONAL INFORMATION */}
             {/* ================================= */}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="cv-card p-6 sm:p-8">
 
 
               <div className="mb-6">
 
-                <h2 className="flex items-center gap-2 text-xl font-bold text-[#0B2942]">
+                <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
 
-                  <User className="h-5 w-5 text-teal-600" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+
+                    <User className="h-5 w-5" />
+
+                  </span>
 
                   Personal Information
 
                 </h2>
 
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-slate-500">
 
                   Keep your contact information up to date.
 
@@ -789,16 +779,13 @@ const handleChangePassword = async () => {
 
                 {/* NAME */}
 
-                <div>
+                <Field
+                  label="Full Name"
+                  htmlFor="profile-name"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Full Name
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-name"
                     value={user.name}
                     onChange={e =>
                       updateUserField(
@@ -806,44 +793,36 @@ const handleChangePassword = async () => {
                         e.target.value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* EMAIL */}
 
-                <div>
+                <Field
+                  label="Email"
+                  htmlFor="profile-email"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Email
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-email"
                     value={user.email}
                     disabled
-                    className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-500"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* PHONE */}
 
-                <div>
+                <Field
+                  label="Phone"
+                  htmlFor="profile-phone"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Phone
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-phone"
                     value={
                       user.phone || ""
                     }
@@ -854,24 +833,20 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="9876543210"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* ADDRESS */}
 
-                <div>
+                <Field
+                  label="Address"
+                  htmlFor="profile-address"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Address
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-address"
                     value={
                       patient.address || ""
                     }
@@ -882,10 +857,9 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="Your address"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
               </div>
 
@@ -896,21 +870,25 @@ const handleChangePassword = async () => {
             {/* HEALTH INFORMATION */}
             {/* ================================= */}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="cv-card p-6 sm:p-8">
 
 
               <div className="mb-6">
 
-                <h2 className="flex items-center gap-2 text-xl font-bold text-[#0B2942]">
+                <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
 
-                  <HeartPulse className="h-5 w-5 text-teal-600" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
+
+                    <HeartPulse className="h-5 w-5" />
+
+                  </span>
 
                   Health Information
 
                 </h2>
 
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-slate-500">
 
                   This information helps healthcare providers understand your basic health profile.
 
@@ -924,16 +902,13 @@ const handleChangePassword = async () => {
 
                 {/* AGE */}
 
-                <div>
+                <Field
+                  label="Age"
+                  htmlFor="profile-age"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Age
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-age"
                     type="number"
                     value={
                       patient.age ?? ""
@@ -947,24 +922,20 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="21"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* GENDER */}
 
-                <div>
+                <Field
+                  label="Gender"
+                  htmlFor="profile-gender"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Gender
-
-                  </label>
-
-
-                  <select
+                  <Select
+                    id="profile-gender"
                     value={
                       patient.gender || ""
                     }
@@ -974,7 +945,6 @@ const handleChangePassword = async () => {
                         e.target.value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   >
 
                     <option value="">
@@ -993,23 +963,20 @@ const handleChangePassword = async () => {
                       Other
                     </option>
 
-                  </select>
+                  </Select>
 
-                </div>
+                </Field>
 
 
                 {/* BLOOD GROUP */}
 
-                <div>
+                <Field
+                  label="Blood Group"
+                  htmlFor="profile-blood-group"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Blood Group
-
-                  </label>
-
-
-                  <select
+                  <Select
+                    id="profile-blood-group"
                     value={
                       patient.bloodGroup || ""
                     }
@@ -1019,7 +986,6 @@ const handleChangePassword = async () => {
                         e.target.value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   >
 
                     <option value="">
@@ -1058,23 +1024,20 @@ const handleChangePassword = async () => {
                       O-
                     </option>
 
-                  </select>
+                  </Select>
 
-                </div>
+                </Field>
 
 
                 {/* HEIGHT */}
 
-                <div>
+                <Field
+                  label="Height (cm)"
+                  htmlFor="profile-height"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Height (cm)
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-height"
                     type="number"
                     value={
                       patient.height ?? ""
@@ -1088,24 +1051,20 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="175"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* WEIGHT */}
 
-                <div>
+                <Field
+                  label="Weight (kg)"
+                  htmlFor="profile-weight"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Weight (kg)
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-weight"
                     type="number"
                     value={
                       patient.weight ?? ""
@@ -1119,26 +1078,23 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="70"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
               </div>
 
 
               {/* ALLERGIES */}
 
-              <div className="mt-5">
+              <Field
+                label="Allergies"
+                htmlFor="profile-allergies"
+                className="mt-5"
+              >
 
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                  Allergies
-
-                </label>
-
-
-                <textarea
+                <Textarea
+                  id="profile-allergies"
                   value={
                     patient.allergies || ""
                   }
@@ -1150,24 +1106,21 @@ const handleChangePassword = async () => {
                   }
                   rows={3}
                   placeholder="Example: Penicillin, dust, peanuts..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
-              </div>
+              </Field>
 
 
               {/* MEDICAL HISTORY */}
 
-              <div className="mt-5">
+              <Field
+                label="Medical History"
+                htmlFor="profile-medical-history"
+                className="mt-5"
+              >
 
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                  Medical History
-
-                </label>
-
-
-                <textarea
+                <Textarea
+                  id="profile-medical-history"
                   value={
                     patient.medicalHistory || ""
                   }
@@ -1179,24 +1132,21 @@ const handleChangePassword = async () => {
                   }
                   rows={3}
                   placeholder="Previous medical conditions..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
-              </div>
+              </Field>
 
 
               {/* CURRENT MEDICINES */}
 
-              <div className="mt-5">
+              <Field
+                label="Current Medicines"
+                htmlFor="profile-current-medicines"
+                className="mt-5"
+              >
 
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                  Current Medicines
-
-                </label>
-
-
-                <textarea
+                <Textarea
+                  id="profile-current-medicines"
                   value={
                     patient.currentMedicines || ""
                   }
@@ -1208,24 +1158,21 @@ const handleChangePassword = async () => {
                   }
                   rows={3}
                   placeholder="List your current medicines..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
-              </div>
+              </Field>
 
 
               {/* PREVIOUS SURGERIES */}
 
-              <div className="mt-5">
+              <Field
+                label="Previous Surgeries"
+                htmlFor="profile-previous-surgeries"
+                className="mt-5"
+              >
 
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                  Previous Surgeries
-
-                </label>
-
-
-                <textarea
+                <Textarea
+                  id="profile-previous-surgeries"
                   value={
                     patient.previousSurgeries || ""
                   }
@@ -1237,10 +1184,9 @@ const handleChangePassword = async () => {
                   }
                   rows={3}
                   placeholder="Mention any previous surgeries..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
-              </div>
+              </Field>
 
             </section>
 
@@ -1249,21 +1195,25 @@ const handleChangePassword = async () => {
             {/* EMERGENCY CONTACT */}
             {/* ================================= */}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="cv-card p-6 sm:p-8">
 
 
               <div className="mb-6">
 
-                <h2 className="flex items-center gap-2 text-xl font-bold text-[#0B2942]">
+                <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
 
-                  <Phone className="h-5 w-5 text-teal-600" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+
+                    <Phone className="h-5 w-5" />
+
+                  </span>
 
                   Emergency Contact
 
                 </h2>
 
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-slate-500">
 
                   Someone we can contact during an emergency.
 
@@ -1277,16 +1227,13 @@ const handleChangePassword = async () => {
 
                 {/* NAME */}
 
-                <div>
+                <Field
+                  label="Name"
+                  htmlFor="profile-emergency-name"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Name
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-emergency-name"
                     value={
                       patient.emergencyName || ""
                     }
@@ -1297,24 +1244,20 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="Rahul Tyagi"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* PHONE */}
 
-                <div>
+                <Field
+                  label="Phone"
+                  htmlFor="profile-emergency-phone"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Phone
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-emergency-phone"
                     value={
                       patient.emergencyPhone || ""
                     }
@@ -1325,24 +1268,20 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="9876543210"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
 
                 {/* RELATIONSHIP */}
 
-                <div>
+                <Field
+                  label="Relationship"
+                  htmlFor="profile-emergency-relation"
+                >
 
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
-
-                    Relationship
-
-                  </label>
-
-
-                  <input
+                  <Input
+                    id="profile-emergency-relation"
                     value={
                       patient.emergencyRelation || ""
                     }
@@ -1353,10 +1292,9 @@ const handleChangePassword = async () => {
                       )
                     }
                     placeholder="Brother"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
-                </div>
+                </Field>
 
               </div>
 
@@ -1364,89 +1302,104 @@ const handleChangePassword = async () => {
 
 
             {/* ================================= */}
-            {/* SAVE BUTTON */}
-            {/* ================================= */}
-
-            <div className="flex justify-end">
-
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-3 font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-
-                <Save className="h-5 w-5" />
-
-                {saving
-                  ? "Saving..."
-                  : "Save Profile"}
-
-              </button>
-
-            </div>
-
-
-            {/* ================================= */}
             {/* SECURITY */}
             {/* ================================= */}
 
-<section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="cv-card p-6 sm:p-8">
 
-  <h2 className="text-xl font-bold text-[#0B2942]">
-    Security
-  </h2>
+              <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
 
-  <p className="mt-2 text-sm text-slate-500">
-    Change your CureVista account password.
-  </p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
 
-  <div className="mt-5 space-y-4">
+                  <ShieldCheck className="h-5 w-5" />
 
-    <input
-      type="password"
-      placeholder="Current password"
-      value={currentPassword}
-      onChange={(e) =>
-        setCurrentPassword(e.target.value)
-      }
-      className="w-full rounded-xl border px-4 py-3"
-    />
+                </span>
 
-    <input
-      type="password"
-      placeholder="New password"
-      value={newPassword}
-      onChange={(e) =>
-        setNewPassword(e.target.value)
-      }
-      className="w-full rounded-xl border px-4 py-3"
-    />
+                Security
 
-    <input
-      type="password"
-      placeholder="Confirm new password"
-      value={confirmPassword}
-      onChange={(e) =>
-        setConfirmPassword(e.target.value)
-      }
-      className="w-full rounded-xl border px-4 py-3"
-    />
+              </h2>
 
-    <button
-      type="button"
-      onClick={handleChangePassword}
-      disabled={changingPassword}
-      className="rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-    >
-      {changingPassword
-        ? "Changing..."
-        : "Change Password"}
-    </button>
+              <p className="mt-2 text-sm text-slate-500">
+                Change your CureVista account password.
+              </p>
 
-  </div>
+              <div className="mt-6 grid gap-5 md:grid-cols-3">
 
-</section>
+
+                <Field
+                  label="Current password"
+                  htmlFor="profile-current-password"
+                >
+
+                  <Input
+                    id="profile-current-password"
+                    type="password"
+                    placeholder="Current password"
+                    value={currentPassword}
+                    onChange={(e) =>
+                      setCurrentPassword(e.target.value)
+                    }
+                  />
+
+                </Field>
+
+
+                <Field
+                  label="New password"
+                  htmlFor="profile-new-password"
+                  hint="Minimum 8 characters"
+                >
+
+                  <Input
+                    id="profile-new-password"
+                    type="password"
+                    placeholder="New password"
+                    value={newPassword}
+                    onChange={(e) =>
+                      setNewPassword(e.target.value)
+                    }
+                  />
+
+                </Field>
+
+
+                <Field
+                  label="Confirm new password"
+                  htmlFor="profile-confirm-password"
+                >
+
+                  <Input
+                    id="profile-confirm-password"
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmPassword}
+                    onChange={(e) =>
+                      setConfirmPassword(e.target.value)
+                    }
+                  />
+
+                </Field>
+
+              </div>
+
+              <div className="mt-6">
+
+                <Button
+                  type="button"
+                  variant="navy"
+                  onClick={handleChangePassword}
+                  disabled={changingPassword}
+                >
+
+                  {changingPassword
+                    ? "Changing..."
+                    : "Change Password"}
+
+                </Button>
+
+              </div>
+
+            </section>
 
 
           </div>

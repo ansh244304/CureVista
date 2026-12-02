@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteReportService = exports.getReportByIdService = exports.getMyReportsService = exports.createReportService = void 0;
 const Prisma_1 = require("../config/Prisma");
-const createReportService = async (userId, title, fileUrl, fileName, publicId, fileType) => {
+const createReportService = async (userId, title, description, fileUrl, fileName, publicId, fileType) => {
     const report = await Prisma_1.prisma.medicalReport.create({
         data: {
             userId,

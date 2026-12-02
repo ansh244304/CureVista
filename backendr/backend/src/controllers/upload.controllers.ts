@@ -3,6 +3,7 @@
 // import { AuthRequest } from "../middlewares/auth.middlewares";
 // import { uploadImageService } from "../services/upload.services";
 
+import { Response } from "express";
 import { prisma } from "../config/Prisma";
 import { AuthRequest } from "../middlewares/auth.middlewares";
 import { uploadImageService } from "../services/upload.services";

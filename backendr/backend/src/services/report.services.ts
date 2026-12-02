@@ -3,6 +3,7 @@ import { prisma } from "../config/Prisma";
 export const createReportService = async (
     userId: string,
     title: string,
+    description: string | undefined,
     fileUrl: string,
     fileName: string,
     publicId?: string,

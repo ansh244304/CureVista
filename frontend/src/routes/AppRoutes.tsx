@@ -1,10 +1,7 @@
 // src/routes/AppRoutes.tsx
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
+import type { ReactNode } from "react";
 
 import AppLayout from "../components/layout/AppLayout";
 import ReportPage from "../pages/Report/ReportPage";
@@ -12,7 +9,12 @@ import HomePage from "../pages/HomePage";
 import PatientDashboardPage from "../pages/Dashboard/PatientDash";
 import LoginPage from "../pages/Auth/LoginPage";
 import SignupPage from "../pages/Auth/SignupPage";
-import  ProfilePage from "../pages/Profile/ProfilePage";
+import ForgotPasswordPage from "../pages/Auth/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/Auth/ResetPasswordPage";
+import VideoConsultPage from "../pages/Appointments/VideoConsultPage";
+import AboutPage from "../pages/AboutPage";
+import ContactPage from "../pages/ContactPage";
+import ProfilePage from "../pages/Profile/ProfilePage";
 import DoctorDashboardPage from "../pages/Dashboard/doctordash";
 import HospitalListPage from "../pages/Hospitals/HospitalListPage";
 import HospitalDetailsPage from "../pages/Hospitals/HospitalDetailsPage";
@@ -23,129 +25,150 @@ import MyAppointmentsPage from "../pages/Appointments/MyAppointmentsPage";
 import VideoSessionPage from "../pages/Appointments/VideoSessionPage";
 import SurgeryListPage from "../pages/Surgeries/SurgeryListPage";
 import SurgeryComparisonPage from "../pages/Surgeries/SurgeryComparisonPage";
-
 import BookAppointmentPage from "../pages/Appointments/BookAppointmentPage";
-
 import NotFoundPage from "../pages/NotFoundPage";
+import { useAuth } from "../context/AuthContext";
+import { Activity } from "lucide-react";
+
+function ProtectedRoute({ children }: { children: ReactNode; role?: "doctor" | "patient" }) {
+  const { loading, isAuthenticated } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
+        <span className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700">
+          <Activity className="h-6 w-6 text-white" />
+        </span>
+        <p className="text-sm font-medium text-slate-500">Loading your account…</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
 
 export default function AppRoutes() {
   return (
-    <BrowserRouter>
+    <Routes>
+      {/* ================================= */}
+      {/* AUTH (standalone, no chrome) */}
+      {/* ================================= */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      <Routes>
+      {/* ================================= */}
+      {/* FULL-SCREEN VIDEO CALL (no chrome) */}
+      {/* ================================= */}
+      <Route
+        path="/appointments/:appointmentId/video"
+        element={
+          <ProtectedRoute>
+            <VideoSessionPage />
+          </ProtectedRoute>
+        }
+      />
 
-        {/* ================================= */}
-        {/* AUTH */}
-        {/* ================================= */}
+      {/* ================================= */}
+      {/* MAIN APPLICATION (Navbar + Footer) */}
+      {/* ================================= */}
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<HomePage />} />
 
+        {/* Hospitals */}
+        <Route path="/hospitals" element={<HospitalListPage />} />
+        <Route path="/hospitals/:id" element={<HospitalDetailsPage />} />
+
+        {/* Doctors */}
+        <Route path="/doctors" element={<DoctorListPage />} />
+        <Route path="/doctors/:id" element={<DoctorDetailsPage />} />
+
+        {/* Surgeries */}
+        <Route path="/surgeries" element={<SurgeryListPage />} />
+        <Route path="/surgeries/:id/compare" element={<SurgeryComparisonPage />} />
+
+        {/* Appointments */}
         <Route
-          path="/login"
-          element={<LoginPage />}
+          path="/appointments"
+          element={
+            <ProtectedRoute>
+              <MyAppointmentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/appointments/:doctorId"
+          element={
+            <ProtectedRoute>
+              <BookAppointmentPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/video-consult"
+          element={
+            <ProtectedRoute>
+              <VideoConsultPage />
+            </ProtectedRoute>
+          }
         />
 
+        {/* Account */}
         <Route
-          path="/signup"
-          element={<SignupPage />}
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/dashboard"
+          element={
+            <ProtectedRoute>
+              <PatientDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/dashboard"
+          element={
+            <ProtectedRoute>
+              <DoctorDashboardPage />
+            </ProtectedRoute>
+          }
         />
 
-
-        {/* ================================= */}
-        {/* MAIN APPLICATION */}
-        {/* ================================= */}
-
-        <Route element={<AppLayout />}>
-
-          {/* HOME */}
-
-          <Route
-            path="/"
-            element={<HomePage />}
-          />
-
-
-          {/* HOSPITALS */}
-
-          <Route
-            path="/hospitals"
-            element={<HospitalListPage />}
-          />
-
-          <Route
-            path="/hospitals/:id"
-            element={<HospitalDetailsPage />}
-          />
-
-
-          {/* DOCTORS */}
-
-          <Route
-            path="/doctors"
-            element={<DoctorListPage />}
-          />
-
-          <Route
-            path="/doctors/:id"
-            element={<DoctorDetailsPage />}
-          />
-
-
-          {/* SURGERIES */}
-
-          <Route
-            path="/surgeries"
-            element={<SurgeryListPage />}
-          />
-
+        {/* Reports */}
         <Route
-  path="/surgeries/:id/compare"
-  element={<SurgeryComparisonPage />}
-/>
+          path="/reports"
+          element={
+            <ProtectedRoute>
+              <ReportPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/upload-reports"
+          element={
+            <ProtectedRoute>
+              <UploadReportsPage />
+            </ProtectedRoute>
+          }
+        />
 
+        {/* Info */}
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
 
-          {/* APPOINTMENT */}
-
-          {/* APPOINTMENTS */}
-
-<Route
-  path="/appointments"
-  element={<MyAppointmentsPage />}
-/>
-
-<Route
-  path="/appointments/:doctorId"
-  element={<BookAppointmentPage />}
-/>
-
-<Route
-  path="/appointments/:appointmentId/video"
-  element={<VideoSessionPage />}
-/>
-
-        </Route>
-<Route path="/profile" element={<ProfilePage />} />
-
-
-<Route
-  path="/doctor/dashboard"
-  element={<DoctorDashboardPage />}
-/>
-<Route path="/patient/dashboard" element={<PatientDashboardPage />} />
-        {/* ================================= */}
         {/* 404 */}
-        {/* ================================= */}
-
-        <Route
-          path="*"
-          element={<NotFoundPage />}
-        />
-<Route
-  path="/upload-reports"
-  element={<UploadReportsPage />}
-/>
- <Route path="/reports" element={<ReportPage />}  />
-      </Routes>
-     
-
-    </BrowserRouter>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }

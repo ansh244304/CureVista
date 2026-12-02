@@ -44,12 +44,14 @@ const isValidSignature = (orderId, paymentId, signature) => crypto_1.default
     .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
     .update(`${orderId}|${paymentId}`)
     .digest("hex") === signature;
-const verifyPaymentService = async (orderId, razorpayPaymentId, razorpaySignature) => {
+const verifyPaymentService = async (orderId, razorpayPaymentId, razorpaySignature, userId) => {
     const payment = await Prisma_1.prisma.payment.findUnique({ where: { orderId } });
     if (!payment)
         throw new Error("Payment order not found");
+    if (payment.userId !== userId)
+        throw new Error("Payment does not belong to the logged-in patient");
     if (payment.status === "SUCCESS" && payment.appointmentId) {
-        return Prisma_1.prisma.appointment.findUnique({ where: { id: payment.appointmentId } });
+        return Prisma_1.prisma.appointment.findUnique({ where: { id: payment.appointmentId }, include: { doctor: { include: { user: { select: { name: true } } } } } });
     }
     if (!isValidSignature(orderId, razorpayPaymentId, razorpaySignature)) {
         await Prisma_1.prisma.payment.update({ where: { id: payment.id }, data: { status: "FAILED" } });
@@ -63,7 +65,7 @@ const verifyPaymentService = async (orderId, razorpayPaymentId, razorpaySignatur
         if (claimed.count === 0) {
             const existing = await tx.payment.findUnique({ where: { id: payment.id } });
             if (existing?.appointmentId)
-                return tx.appointment.findUnique({ where: { id: existing.appointmentId } });
+                return tx.appointment.findUnique({ where: { id: existing.appointmentId }, include: { doctor: { include: { user: { select: { name: true } } } } } });
         }
         const appointment = await (0, appointment_services_1.createAppointmentService)({
             userId: payment.userId,
@@ -77,7 +79,7 @@ const verifyPaymentService = async (orderId, razorpayPaymentId, razorpaySignatur
             where: { id: payment.id },
             data: { appointmentId: appointment.id },
         });
-        return appointment;
+        return tx.appointment.findUnique({ where: { id: appointment.id }, include: { doctor: { include: { user: { select: { name: true } } } } } });
     }, { isolationLevel: "Serializable" });
 };
 exports.verifyPaymentService = verifyPaymentService;
@@ -88,6 +90,6 @@ const markPaymentFromWebhook = async (orderId, paymentId) => {
     await (0, exports.verifyPaymentService)(orderId, paymentId, crypto_1.default
         .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
         .update(`${orderId}|${paymentId}`)
-        .digest("hex"));
+        .digest("hex"), payment.userId);
 };
 exports.markPaymentFromWebhook = markPaymentFromWebhook;

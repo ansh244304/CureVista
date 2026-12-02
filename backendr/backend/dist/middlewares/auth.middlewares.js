@@ -8,8 +8,17 @@ const auth_1 = require("../lib/auth");
 const Prisma_1 = require("../config/Prisma");
 const authMiddleware = async (req, res, next) => {
     try {
+        const headers = new Headers();
+        for (const [key, value] of Object.entries(req.headers)) {
+            if (typeof value === "string") {
+                headers.set(key, value);
+            }
+            else if (Array.isArray(value)) {
+                headers.set(key, value.join(", "));
+            }
+        }
         const session = await auth_1.auth.api.getSession({
-            headers: req.headers,
+            headers,
         });
         if (!session?.user) {
             return res.status(401).json({

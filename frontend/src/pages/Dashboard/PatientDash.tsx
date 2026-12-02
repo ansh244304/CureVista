@@ -1,4 +1,4 @@
-// src/pages/Patient/PatientDashboardPage.tsx
+import axios from "axios";
 
 import {
   useEffect,
@@ -23,6 +23,11 @@ import { useNavigate } from "react-router-dom";
 import {
   getMyAppointments,
 } from "../../api/appointmentApi";
+
+import { Button, LinkButton } from "../../components/ui/Button";
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { StatCard } from "../../components/ui/StatCard";
+import { StatusBadge } from "../../components/ui/Badge";
 
 
 // ==========================================
@@ -94,6 +99,13 @@ export default function PatientDashboardPage() {
     setError,
   ] = useState("");
 
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? "Good morning"
+      : hour < 17
+        ? "Good afternoon"
+        : "Good evening";
 
 
   // ========================================
@@ -130,12 +142,13 @@ export default function PatientDashboardPage() {
 
       console.error(
         "Backend response:",
-        err?.response?.data
+        axios.isAxiosError(err) ? err.response?.data : undefined
       );
 
       setError(
-        err?.response?.data?.message ||
-        "Unable to load appointments."
+        axios.isAxiosError(err)
+          ? err.response?.data?.message || "Unable to load appointments."
+          : "Unable to load appointments."
       );
 
     } finally {
@@ -237,7 +250,7 @@ export default function PatientDashboardPage() {
         <div className="flex items-center gap-3 text-slate-600">
 
           <Loader2
-            className="h-6 w-6 animate-spin text-teal-600"
+            className="h-6 w-6 animate-spin text-brand-600"
           />
 
           <span>
@@ -260,61 +273,46 @@ export default function PatientDashboardPage() {
 
   return (
 
-    <main className="min-h-screen bg-slate-50">
-
-      <div className="mx-auto max-w-7xl px-6 py-10">
+    <main className="cv-fade-in min-h-screen bg-slate-50">
 
 
-        {/* ================================= */}
-        {/* HEADER */}
-        {/* ================================= */}
+      {/* ================================= */}
+      {/* HEADER */}
+      {/* ================================= */}
 
-        <section className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <PageHeader
+        eyebrow="Patient portal"
+        title={`${greeting}!`}
+        subtitle="Manage your appointments and health information."
+      >
 
-          <div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
+            void loadAppointments(false)
+          }
+          disabled={refreshing}
+        >
 
-            <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">
-              Patient Portal
-            </p>
+          <RefreshCw
+            className={`h-4 w-4 ${
+              refreshing
+                ? "animate-spin"
+                : ""
+            }`}
+          />
 
-            <h1 className="mt-2 text-3xl font-bold text-[#0B2942]">
-              Patient Dashboard
-            </h1>
+          {refreshing
+            ? "Refreshing..."
+            : "Refresh"}
 
-            <p className="mt-2 text-slate-500">
-              Manage your appointments and health information.
-            </p>
+        </Button>
 
-          </div>
+      </PageHeader>
 
 
-          {/* REFRESH */}
-
-          <button
-            type="button"
-            onClick={() =>
-              void loadAppointments(false)
-            }
-            disabled={refreshing}
-            className="flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-
-            <RefreshCw
-              className={`h-4 w-4 ${
-                refreshing
-                  ? "animate-spin"
-                  : ""
-              }`}
-            />
-
-            {refreshing
-              ? "Refreshing..."
-              : "Refresh"}
-
-          </button>
-
-        </section>
-
+      <div className="cv-container py-10">
 
 
         {/* ================================= */}
@@ -323,9 +321,9 @@ export default function PatientDashboardPage() {
 
         {error && (
 
-          <div className="mt-6 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 p-4">
+          <div className="mb-6 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 p-4">
 
-            <p className="text-sm text-red-600">
+            <p className="text-sm font-medium text-red-600">
               {error}
             </p>
 
@@ -349,126 +347,50 @@ export default function PatientDashboardPage() {
         {/* STATS */}
         {/* ================================= */}
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
 
 
           {/* UPCOMING */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-                  Upcoming
-                </p>
-
-                <p className="mt-2 text-3xl font-bold text-[#0B2942]">
-                  {upcomingAppointments.length}
-                </p>
-
-              </div>
-
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-
-                <CalendarDays className="h-6 w-6" />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={CalendarDays}
+            label="Upcoming"
+            value={upcomingAppointments.length}
+            accent="brand"
+          />
 
 
 
           {/* TOTAL */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-                  Total Appointments
-                </p>
-
-                <p className="mt-2 text-3xl font-bold text-[#0B2942]">
-                  {appointments.length}
-                </p>
-
-              </div>
-
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-
-                <Clock className="h-6 w-6" />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={Clock}
+            label="Total Appointments"
+            value={appointments.length}
+            accent="sky"
+          />
 
 
 
           {/* PENDING */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-                  Pending
-                </p>
-
-                <p className="mt-2 text-3xl font-bold text-[#0B2942]">
-                  {pendingAppointments.length}
-                </p>
-
-              </div>
-
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-
-                <Clock className="h-6 w-6" />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={Clock}
+            label="Pending"
+            value={pendingAppointments.length}
+            accent="amber"
+          />
 
 
 
           {/* CONFIRMED */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
-            <div className="flex items-center justify-between">
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-                  Confirmed
-                </p>
-
-                <p className="mt-2 text-3xl font-bold text-[#0B2942]">
-                  {confirmedAppointments.length}
-                </p>
-
-              </div>
-
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600">
-
-                <HeartPulse className="h-6 w-6" />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={HeartPulse}
+            label="Confirmed"
+            value={confirmedAppointments.length}
+            accent="navy"
+          />
 
         </div>
 
@@ -478,13 +400,17 @@ export default function PatientDashboardPage() {
         {/* QUICK ACTIONS */}
         {/* ================================= */}
 
-        <section className="mt-8">
+        <section className="mt-10">
 
-          <h2 className="text-xl font-bold text-[#0B2942]">
+          <p className="cv-eyebrow">
+            Shortcuts
+          </p>
+
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
             Quick Actions
           </h2>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
 
 
             {/* FIND DOCTOR */}
@@ -494,19 +420,19 @@ export default function PatientDashboardPage() {
               onClick={() =>
                 navigate("/doctors")
               }
-              className="group rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              className="cv-card-hover group rounded-2xl p-6 text-left"
             >
 
               <div className="flex items-center justify-between">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
 
                   <Stethoscope className="h-5 w-5" />
 
                 </div>
 
                 <ArrowRight
-                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-600"
+                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600"
                 />
 
               </div>
@@ -530,19 +456,19 @@ export default function PatientDashboardPage() {
               onClick={() =>
                 navigate("/profile")
               }
-              className="group rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              className="cv-card-hover group rounded-2xl p-6 text-left"
             >
 
               <div className="flex items-center justify-between">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
 
                   <HeartPulse className="h-5 w-5" />
 
                 </div>
 
                 <ArrowRight
-                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-600"
+                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600"
                 />
 
               </div>
@@ -566,19 +492,19 @@ export default function PatientDashboardPage() {
               onClick={() =>
                 navigate("/profile")
               }
-              className="group rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              className="cv-card-hover group rounded-2xl p-6 text-left"
             >
 
               <div className="flex items-center justify-between">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
 
                   <UserRound className="h-5 w-5" />
 
                 </div>
 
                 <ArrowRight
-                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-600"
+                  className="h-5 w-5 text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600"
                 />
 
               </div>
@@ -603,16 +529,20 @@ export default function PatientDashboardPage() {
         {/* UPCOMING APPOINTMENTS */}
         {/* ================================= */}
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="cv-card mt-10 overflow-hidden p-0">
 
 
           {/* HEADER */}
 
-          <div className="flex flex-col gap-3 border-b border-slate-200 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
 
             <div>
 
-              <h2 className="text-xl font-bold text-[#0B2942]">
+              <p className="cv-eyebrow">
+                Schedule
+              </p>
+
+              <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900">
                 Upcoming Appointments
               </h2>
 
@@ -622,19 +552,17 @@ export default function PatientDashboardPage() {
 
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/doctors")
-              }
-              className="flex items-center gap-2 text-sm font-semibold text-teal-600 hover:text-teal-700"
+            <LinkButton
+              to="/doctors"
+              variant="outline"
+              size="sm"
             >
 
               Book Appointment
 
               <ArrowRight className="h-4 w-4" />
 
-            </button>
+            </LinkButton>
 
           </div>
 
@@ -646,7 +574,7 @@ export default function PatientDashboardPage() {
 
             <div className="p-12 text-center">
 
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
 
                 <CalendarDays className="h-7 w-7" />
 
@@ -660,15 +588,12 @@ export default function PatientDashboardPage() {
                 Book an appointment with a doctor.
               </p>
 
-              <button
-                type="button"
-                onClick={() =>
-                  navigate("/doctors")
-                }
-                className="mt-5 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+              <LinkButton
+                to="/doctors"
+                className="mt-5"
               >
                 Find Doctor
-              </button>
+              </LinkButton>
 
             </div>
 
@@ -715,12 +640,12 @@ export default function PatientDashboardPage() {
                                 doctor.name ||
                                 "Doctor"
                               }
-                              className="h-14 w-14 rounded-full object-cover ring-4 ring-teal-50"
+                              className="h-14 w-14 rounded-full object-cover ring-4 ring-brand-50"
                             />
 
                           ) : (
 
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
 
                               <UserRound className="h-6 w-6" />
 
@@ -766,7 +691,7 @@ export default function PatientDashboardPage() {
 
                         <div className="flex items-center gap-3">
 
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
 
                             <CalendarDays className="h-5 w-5" />
 
@@ -829,34 +754,9 @@ export default function PatientDashboardPage() {
 
                         {/* STATUS */}
 
-                        <span
-                          className={`
-                            inline-flex
-                            w-fit
-                            rounded-full
-                            px-3
-                            py-1
-                            text-xs
-                            font-semibold
-
-                            ${
-                              appointment.status ===
-                              "PENDING"
-                                ? "bg-amber-50 text-amber-700"
-                                : appointment.status ===
-                                  "CONFIRMED"
-                                ? "bg-green-50 text-green-700"
-                                : appointment.status ===
-                                  "CANCELLED"
-                                ? "bg-red-50 text-red-700"
-                                : "bg-slate-100 text-slate-600"
-                            }
-                          `}
-                        >
-
-                          {appointment.status}
-
-                        </span>
+                        <StatusBadge
+                          status={appointment.status}
+                        />
 
                       </div>
 
@@ -878,16 +778,16 @@ export default function PatientDashboardPage() {
         {/* HEALTH PROFILE CARD */}
         {/* ================================= */}
 
-        <section className="mt-8 grid gap-6 md:grid-cols-2">
+        <section className="mt-10 grid gap-6 md:grid-cols-2">
 
 
           {/* HEALTH */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="cv-card p-6">
 
             <div className="flex items-start gap-4">
 
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
 
                 <HeartPulse className="h-6 w-6" />
 
@@ -895,7 +795,7 @@ export default function PatientDashboardPage() {
 
               <div>
 
-                <h2 className="font-bold text-[#0B2942]">
+                <h2 className="font-bold text-slate-900">
                   Health Profile
                 </h2>
 
@@ -909,19 +809,20 @@ export default function PatientDashboardPage() {
 
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              className="mt-5"
               onClick={() =>
                 navigate("/profile")
               }
-              className="mt-5 flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
 
               Update Health Profile
 
               <ArrowRight className="h-4 w-4" />
 
-            </button>
+            </Button>
 
           </div>
 
@@ -929,11 +830,11 @@ export default function PatientDashboardPage() {
 
           {/* FIND DOCTOR */}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="cv-card p-6">
 
             <div className="flex items-start gap-4">
 
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
 
                 <Stethoscope className="h-6 w-6" />
 
@@ -941,7 +842,7 @@ export default function PatientDashboardPage() {
 
               <div>
 
-                <h2 className="font-bold text-[#0B2942]">
+                <h2 className="font-bold text-slate-900">
                   Need Medical Help?
                 </h2>
 
@@ -954,19 +855,19 @@ export default function PatientDashboardPage() {
 
             </div>
 
-            <button
+            <Button
               type="button"
+              className="mt-5"
               onClick={() =>
                 navigate("/doctors")
               }
-              className="mt-5 flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
             >
 
               Find a Doctor
 
               <ArrowRight className="h-4 w-4" />
 
-            </button>
+            </Button>
 
           </div>
 
@@ -978,9 +879,9 @@ export default function PatientDashboardPage() {
         {/* LOCATION / INFO */}
         {/* ================================= */}
 
-        <div className="mt-6 flex items-center gap-2 rounded-xl bg-white px-5 py-4 text-sm text-slate-500 shadow-sm">
+        <div className="mt-6 flex items-center gap-2 rounded-xl bg-navy-50 px-5 py-4 text-sm text-navy-700">
 
-          <MapPin className="h-4 w-4 text-teal-600" />
+          <MapPin className="h-4 w-4 text-brand-600" />
 
           CureVista Healthcare Portal
 

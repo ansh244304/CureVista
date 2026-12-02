@@ -86,3 +86,24 @@ export const changePassword = async (data: {
 
   return response.data;
 };
+
+export const requestPasswordReset = async (
+  email: string,
+  redirectTo: string
+) => {
+  const response = await api.post("/auth/request-password-reset", {
+    email,
+    redirectTo,
+  });
+
+  return response.data;
+};
+
+export const resetPassword = async (data: {
+  newPassword: string;
+  token: string;
+}) => {
+  const response = await api.post("/auth/reset-password", data);
+
+  return response.data;
+};

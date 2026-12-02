@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { IconFileText, IconTrash, IconEye } from "@tabler/icons-react";
+import { FileText, Trash2, Eye, Upload } from "lucide-react";
 import {
     getMyReports,
     deleteReport,
 } from "../../api/reportApi";
+
+import { LinkButton } from "../../components/ui/Button";
+import { PageHeader } from "../../components/ui/SectionHeading";
 
 interface Report {
     id: string;
@@ -80,8 +83,9 @@ export default function ReportPage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                <div className="text-slate-500">
+            <div className="flex min-h-screen items-center justify-center bg-slate-50">
+                <div className="flex items-center gap-3 text-slate-500">
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
                     Loading your reports...
                 </div>
             </div>
@@ -89,42 +93,43 @@ export default function ReportPage() {
     }
 
     return (
-        <main className="min-h-screen bg-slate-50 px-4 py-10">
-            <div className="mx-auto max-w-5xl">
+        <main className="cv-fade-in min-h-screen bg-slate-50">
+            <PageHeader
+                eyebrow="Medical records"
+                title="My reports"
+                subtitle="View and manage your uploaded medical reports."
+            >
+                <LinkButton to="/upload-reports">
+                    <Upload className="h-4 w-4" />
+                    Upload Report
+                </LinkButton>
+            </PageHeader>
 
-                <div className="mb-8">
-                    <p className="text-sm font-semibold text-teal-600">
-                        MEDICAL RECORDS
-                    </p>
-
-                    <h1 className="mt-2 text-3xl font-bold text-[#0B2942]">
-                        My Medical Reports
-                    </h1>
-
-                    <p className="mt-2 text-slate-500">
-                        View and manage your uploaded medical reports.
-                    </p>
-                </div>
+            <div className="cv-container py-10">
 
                 {error && (
-                    <div className="mb-6 rounded-xl bg-red-50 p-4 text-red-600">
+                    <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
                         {error}
                     </div>
                 )}
 
                 {reports.length === 0 ? (
-                    <div className="rounded-2xl border bg-white p-12 text-center">
-                        <IconFileText
-                            className="mx-auto h-12 w-12 text-slate-300"
-                        />
+                    <div className="cv-card p-12 text-center">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                            <FileText className="h-7 w-7" />
+                        </div>
 
-                        <h2 className="mt-4 text-lg font-semibold text-slate-700">
+                        <h2 className="mt-4 text-lg font-semibold text-slate-800">
                             No reports found
                         </h2>
 
                         <p className="mt-2 text-sm text-slate-500">
                             You haven't uploaded any medical reports yet.
                         </p>
+
+                        <LinkButton to="/upload-reports" variant="outline" className="mt-5">
+                            Upload your first report
+                        </LinkButton>
                     </div>
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,32 +137,34 @@ export default function ReportPage() {
                         {reports.map((report) => (
                             <div
                                 key={report.id}
-                                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                                className="cv-card-hover flex flex-col p-5"
                             >
                                 <div className="flex items-start justify-between">
 
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-                                        <IconFileText className="h-6 w-6" />
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                                        <FileText className="h-6 w-6" />
                                     </div>
 
                                     <button
+                                        type="button"
                                         onClick={() =>
                                             handleDelete(
                                                 report.id
                                             )
                                         }
-                                        className="text-slate-400 hover:text-red-500"
+                                        aria-label="Delete report"
+                                        className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                                     >
-                                        <IconTrash className="h-5 w-5" />
+                                        <Trash2 className="h-5 w-5" />
                                     </button>
 
                                 </div>
 
-                                <h2 className="mt-5 truncate text-lg font-semibold text-slate-800">
+                                <h2 className="mt-5 truncate text-lg font-semibold text-slate-900">
                                     {report.title}
                                 </h2>
 
-                                <p className="mt-2 truncate text-sm text-slate-500">
+                                <p className="mt-1 truncate text-sm text-slate-500">
                                     {report.fileName}
                                 </p>
 
@@ -178,9 +185,9 @@ export default function ReportPage() {
                                     href={report.fileUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-700"
+                                    className="cv-btn mt-5 w-full"
                                 >
-                                    <IconEye className="h-4 w-4" />
+                                    <Eye className="h-4 w-4" />
                                     View Report
                                 </a>
 

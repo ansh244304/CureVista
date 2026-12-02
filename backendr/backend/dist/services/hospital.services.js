@@ -24,6 +24,23 @@ const getHospitalByIdService = async (id) => {
         where: {
             id,
         },
+        include: {
+            doctors: {
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            image: true,
+                        },
+                    },
+                },
+                orderBy: {
+                    experienceYrs: "desc",
+                },
+            },
+        },
     });
     return hospital;
 };

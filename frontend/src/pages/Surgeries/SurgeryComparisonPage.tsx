@@ -10,10 +10,11 @@ import {
   ExternalLink,
 } from "lucide-react";
 
-import {
-  compareSurgery,
-  type Surgery,
-} from "../../api/surgeryApi";
+import { compareSurgery, type Surgery } from "../../api/surgeryApi";
+
+import { Button } from "../../components/ui/Button";
+import { Chip } from "../../components/ui/Badge";
+import { formatCurrency } from "../../utils/formatCurrency";
 
 const CompareSurgeryPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -67,11 +68,11 @@ const CompareSurgeryPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7FAFA]">
+      <div className="cv-fade-in flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="w-10 h-10 border-4 border-[#D8E9E6] border-t-[#14B8A6] rounded-full animate-spin mx-auto mb-4" />
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-500" />
 
-          <p className="text-gray-500">
+          <p className="text-slate-500">
             Loading surgery comparison...
           </p>
         </div>
@@ -85,18 +86,13 @@ const CompareSurgeryPage = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7FAFA]">
-        <div className="text-center bg-white p-8 rounded-2xl border border-[#D8E9E6] shadow-sm">
-          <p className="text-red-500 mb-5">
-            {error}
-          </p>
+      <div className="cv-fade-in flex min-h-[60vh] items-center justify-center px-6">
+        <div className="cv-card max-w-md text-center">
+          <p className="mb-5 text-red-500">{error}</p>
 
-          <button
-            onClick={() => navigate(-1)}
-            className="px-5 py-2 rounded-lg bg-[#0B2942] text-white hover:bg-[#123B5C] transition"
-          >
+          <Button variant="navy" onClick={() => navigate(-1)}>
             Go Back
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -108,18 +104,13 @@ const CompareSurgeryPage = () => {
 
   if (!surgery) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7FAFA]">
+      <div className="cv-fade-in flex min-h-[60vh] items-center justify-center px-6">
         <div className="text-center">
-          <p className="text-gray-600 mb-4">
-            Surgery not found.
-          </p>
+          <p className="mb-4 text-slate-600">Surgery not found.</p>
 
-          <button
-            onClick={() => navigate(-1)}
-            className="px-5 py-2 rounded-lg bg-[#0B2942] text-white hover:bg-[#123B5C] transition"
-          >
+          <Button variant="navy" onClick={() => navigate(-1)}>
             Go Back
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -147,50 +138,40 @@ const CompareSurgeryPage = () => {
   // ==========================================
 
   return (
-    <div className="min-h-screen bg-[#F7FAFA]">
-
+    <div className="cv-fade-in">
       {/* ======================================
           HEADER
       ====================================== */}
 
-      <div className="bg-[#0B2942] text-white">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-
-          {/* BACK BUTTON */}
-
+      <div className="bg-navy-900 text-white">
+        <div className="cv-container py-8">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-white/80 hover:text-white mb-6 transition"
+            className="mb-6 flex items-center gap-2 text-white/70 transition hover:text-white"
           >
             <ArrowLeft size={18} />
             Back
           </button>
 
-          {/* SURGERY HEADER */}
-
           <div className="flex items-start gap-4">
-
-            <div className="p-3 rounded-xl bg-white/10">
+            <div className="rounded-xl bg-white/10 p-3">
               <Building2 size={30} />
             </div>
 
             <div>
-
-              <h1 className="text-3xl font-bold">
-                {surgery.name}
-              </h1>
+              <h1 className="text-3xl font-bold">{surgery.name}</h1>
 
               <p className="mt-2 text-white/70">
                 Compare prices across hospitals
               </p>
 
-              <span className="inline-block mt-3 px-3 py-1 rounded-full bg-[#14B8A6]/20 text-[#8EF1E6] text-sm">
-                {surgery.category}
-              </span>
-
+              <div className="mt-3">
+                <Chip className="bg-brand-400/20 text-brand-100 ring-brand-300/30">
+                  {surgery.category}
+                </Chip>
+              </div>
             </div>
           </div>
-
         </div>
       </div>
 
@@ -198,23 +179,20 @@ const CompareSurgeryPage = () => {
           CONTENT
       ====================================== */}
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
-
+      <div className="cv-container py-10 sm:py-14">
         {/* ====================================
             DESCRIPTION
         ==================================== */}
 
         {surgery.description && (
-          <div className="bg-white border border-[#D8E9E6] rounded-2xl p-6 mb-8">
-
-            <h2 className="text-lg font-semibold text-[#0B2942] mb-2">
+          <div className="cv-card mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-navy-900">
               About this surgery
             </h2>
 
-            <p className="text-gray-600 leading-relaxed">
+            <p className="leading-relaxed text-slate-600">
               {surgery.description}
             </p>
-
           </div>
         )}
 
@@ -223,28 +201,22 @@ const CompareSurgeryPage = () => {
         ==================================== */}
 
         {cheapest && (
-          <div className="bg-[#EAF6F4] border border-[#BCE8E1] rounded-2xl p-5 mb-8 flex items-center gap-4">
-
-            <div className="p-3 rounded-full bg-[#14B8A6] text-white">
+          <div className="mb-8 flex items-center gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5">
+            <div className="rounded-full bg-brand-600 p-3 text-white">
               <CheckCircle size={24} />
             </div>
 
             <div>
+              <p className="text-sm text-brand-700/80">Lowest listed price</p>
 
-              <p className="text-sm text-[#5B7570]">
-                Lowest listed price
-              </p>
-
-              <h3 className="text-xl font-bold text-[#0B2942]">
+              <h3 className="text-xl font-bold text-navy-900">
                 {cheapest.hospital.name}
               </h3>
 
-              <p className="text-[#0E7C74] font-semibold">
-                ₹{cheapest.price.toLocaleString("en-IN")}
+              <p className="font-semibold text-brand-700">
+                {formatCurrency(cheapest.price)}
               </p>
-
             </div>
-
           </div>
         )}
 
@@ -253,16 +225,13 @@ const CompareSurgeryPage = () => {
         ==================================== */}
 
         <div className="mb-6">
-
-          <h2 className="text-2xl font-bold text-[#0B2942]">
+          <h2 className="text-2xl font-bold text-navy-900">
             Compare Hospitals
           </h2>
 
-          <p className="text-gray-500 mt-1">
-            Compare the listed price for{" "}
-            {surgery.name}
+          <p className="mt-1 text-slate-500">
+            Compare the listed price for {surgery.name}
           </p>
-
         </div>
 
         {/* ====================================
@@ -270,98 +239,70 @@ const CompareSurgeryPage = () => {
         ==================================== */}
 
         {hospitals.length === 0 ? (
+          <div className="cv-card p-10 text-center">
+            <Building2 size={40} className="mx-auto mb-3 text-slate-300" />
 
-          <div className="bg-white rounded-2xl border border-[#D8E9E6] p-10 text-center">
-
-            <Building2
-              size={40}
-              className="mx-auto text-gray-400 mb-3"
-            />
-
-            <h3 className="font-semibold text-[#0B2942]">
+            <h3 className="font-semibold text-navy-900">
               No hospitals available
             </h3>
 
-            <p className="text-gray-500 mt-1">
-              No hospital pricing is available
-              for this surgery yet.
+            <p className="mt-1 text-slate-500">
+              No hospital pricing is available for this surgery yet.
             </p>
-
           </div>
-
         ) : (
-
           /* ==================================
              HOSPITAL CARDS
           ================================== */
 
           <div className="grid gap-5">
-
             {hospitals.map((item) => {
-
-              const isCheapest =
-                cheapest?.id === item.id;
+              const isCheapest = cheapest?.id === item.id;
 
               return (
                 <div
                   key={item.id}
-                  className={`bg-white rounded-2xl border p-6 transition ${
-                    isCheapest
-                      ? "border-[#14B8A6] shadow-md"
-                      : "border-[#D8E9E6]"
+                  className={`cv-card transition ${
+                    isCheapest ? "ring-2 ring-brand-500" : ""
                   }`}
                 >
-
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-
+                  <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                     {/* =========================
                         HOSPITAL INFORMATION
                     ========================= */}
 
-                    <div className="flex gap-4 flex-1">
-
-                      <div className="w-14 h-14 rounded-xl bg-[#EAF6F4] flex items-center justify-center text-[#0E7C74] flex-shrink-0">
-
+                    <div className="flex flex-1 gap-4">
+                      <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                         <Building2 size={26} />
-
                       </div>
 
                       <div>
-
-                        <div className="flex items-center gap-3 flex-wrap">
-
-                          <h3 className="text-xl font-bold text-[#0B2942]">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h3 className="text-xl font-bold text-navy-900">
                             {item.hospital.name}
                           </h3>
 
                           {isCheapest && (
-                            <span className="px-2 py-1 text-xs font-semibold rounded-full bg-[#14B8A6] text-white">
-                              Cheapest
-                            </span>
+                            <Chip className="bg-brand-600 text-white ring-brand-600">
+                              Best price
+                            </Chip>
                           )}
-
                         </div>
 
                         {/* CITY */}
 
-                        <div className="flex items-center gap-1 mt-2 text-gray-500">
-
+                        <div className="mt-2 flex items-center gap-1 text-slate-500">
                           <MapPin size={16} />
 
-                          <span>
-                            {item.hospital.city}
-                          </span>
-
+                          <span>{item.hospital.city}</span>
                         </div>
 
                         {/* ADDRESS */}
 
-                        <p className="text-sm text-gray-400 mt-1">
+                        <p className="mt-1 text-sm text-slate-400">
                           {item.hospital.address}
                         </p>
-
                       </div>
-
                     </div>
 
                     {/* =========================
@@ -369,43 +310,31 @@ const CompareSurgeryPage = () => {
                     ========================= */}
 
                     <div className="lg:text-right">
-
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-slate-500">
                         Estimated starting price
                       </p>
 
-                      <div className="flex items-center lg:justify-end gap-1 mt-1">
+                      <div className="mt-1 flex items-center gap-1 lg:justify-end">
+                        <IndianRupee size={20} className="text-brand-600" />
 
-                        <IndianRupee
-                          size={20}
-                          className="text-[#0E7C74]"
-                        />
-
-                        <span className="text-2xl font-bold text-[#0B2942]">
+                        <span className="text-2xl font-bold text-navy-900">
                           {item.price.toLocaleString("en-IN")}
                         </span>
-
                       </div>
-
                     </div>
 
                     {/* =========================
                         VIEW HOSPITAL
                     ========================= */}
 
-                    <button
-                      onClick={() =>
-                        navigate(
-                          `/hospitals/${item.hospital.id}`
-                        )
-                      }
-                      className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0B2942] text-white hover:bg-[#123B5C] transition"
+                    <Button
+                      variant="navy"
+                      onClick={() => navigate(`/hospitals/${item.hospital.id}`)}
+                      className="justify-center"
                     >
                       View Hospital
-
                       <ExternalLink size={17} />
-                    </button>
-
+                    </Button>
                   </div>
 
                   {/* =========================
@@ -413,19 +342,15 @@ const CompareSurgeryPage = () => {
                   ========================= */}
 
                   {item.description && (
-                    <div className="mt-5 pt-5 border-t border-gray-100">
-
-                      <p className="text-sm text-gray-600">
+                    <div className="mt-5 border-t border-slate-100 pt-5">
+                      <p className="text-sm text-slate-600">
                         {item.description}
                       </p>
-
                     </div>
                   )}
-
                 </div>
               );
             })}
-
           </div>
         )}
 
@@ -434,14 +359,12 @@ const CompareSurgeryPage = () => {
         ==================================== */}
 
         {hospitals.length > 0 && (
-          <p className="text-xs text-gray-400 mt-6 text-center">
-            Prices shown are listed/estimated prices
-            and may vary based on the patient's
-            condition, treatment plan, room type,
-            medicines, and other hospital charges.
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Prices shown are listed/estimated prices and may vary based on the
+            patient's condition, treatment plan, room type, medicines, and other
+            hospital charges.
           </p>
         )}
-
       </div>
     </div>
   );

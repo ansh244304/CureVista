@@ -30,8 +30,8 @@ export const verifyOtpController = async (
         );
 
         return res.status(200).json({
-            success: true,
             ...result,
+            success: true,
         });
     } catch (error) {
         next(error);

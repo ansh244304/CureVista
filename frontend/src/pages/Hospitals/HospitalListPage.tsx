@@ -1,13 +1,16 @@
 // src/pages/Hospitals/HospitalListPage.tsx
 
 import { Link } from "react-router-dom";
-import { MapPin, Phone, ArrowRight } from "lucide-react";
+import { MapPin, Phone, Mail, Building2, ArrowRight } from "lucide-react";
 
 import useHospitals from "../../hooks/useHospitals";
 
 import LoadingState from "../../components/common/LoadingState";
 import ErrorState from "../../components/common/ErrorState";
 import EmptyState from "../../components/common/EmptyState";
+
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { Chip } from "../../components/ui/Badge";
 
 export default function HospitalListPage() {
   const {
@@ -41,85 +44,75 @@ export default function HospitalListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-12">
+    <div className="cv-fade-in">
+      <PageHeader
+        eyebrow="CureVista"
+        title="Find Hospitals"
+        subtitle="Discover hospitals and explore their healthcare services."
+      />
 
-      <div className="mx-auto max-w-7xl">
-
-        <div className="mb-10">
-
-          <p className="font-semibold text-teal-600">
-            CUREVISTA
-          </p>
-
-          <h1 className="mt-2 text-4xl font-bold text-slate-900">
-            Find Hospitals
-          </h1>
-
-          <p className="mt-3 text-slate-500">
-            Discover hospitals and explore their healthcare services.
-          </p>
-
-        </div>
-
-
-        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-
+      <div className="cv-container py-10 sm:py-14">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {hospitals.map((hospital) => (
-
-            <div
+            <Link
               key={hospital.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              to={`/hospitals/${hospital.id}`}
+              className="group cv-card-hover flex flex-col overflow-hidden"
             >
+              {/* Image or branded placeholder */}
+              {hospital.imageUrl ? (
+                <img
+                  src={hospital.imageUrl}
+                  alt={hospital.name}
+                  className="h-44 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="flex h-44 w-full items-center justify-center bg-gradient-to-br from-navy-50 via-white to-brand-50">
+                  <Building2 className="h-10 w-10 text-navy-300" />
+                </div>
+              )}
 
-              <img
-                src={
-                  hospital.imageUrl ||
-                  "https://placehold.co/800x500?text=Hospital"
-                }
-                alt={hospital.name}
-                className="h-52 w-full object-cover"
-              />
-
-              <div className="p-5">
-
-                <h2 className="text-xl font-bold text-slate-900">
+              <div className="flex flex-1 flex-col p-5">
+                <h2 className="text-base font-bold text-slate-900 transition group-hover:text-brand-700">
                   {hospital.name}
                 </h2>
 
-                <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-                  <MapPin className="h-4 w-4 text-teal-600" />
-                  {hospital.city}
+                <div className="mt-3">
+                  <Chip>
+                    <MapPin className="h-3.5 w-3.5" />
+                    {hospital.city}
+                  </Chip>
                 </div>
 
-                <p className="mt-3 line-clamp-2 text-sm text-slate-500">
+                <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-500">
                   {hospital.address}
                 </p>
 
-                {hospital.phone && (
-                  <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-                    <Phone className="h-4 w-4 text-teal-600" />
-                    {hospital.phone}
-                  </div>
-                )}
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
+                  {hospital.phone && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Phone className="h-4 w-4 shrink-0 text-brand-600" />
+                      {hospital.phone}
+                    </span>
+                  )}
 
-                <Link
-                  to={`/hospitals/${hospital.id}`}
-                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
-                >
-                  View Hospital
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                  {hospital.email && (
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <Mail className="h-4 w-4 shrink-0 text-brand-600" />
+                      <span className="truncate">{hospital.email}</span>
+                    </span>
+                  )}
+                </div>
 
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-600">
+                  View hospital
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </span>
               </div>
-
-            </div>
-
+            </Link>
           ))}
-
         </div>
-
       </div>
-
     </div>
   );
 }

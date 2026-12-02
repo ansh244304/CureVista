@@ -1,5 +1,3 @@
-// src/pages/Doctor/DoctorDashboardPage.tsx
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -19,6 +17,11 @@ import api from "../../api/axios";
 import {
   getDoctorAppointments,
 } from "../../api/appointmentApi";
+
+import { Button } from "../../components/ui/Button";
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { StatCard } from "../../components/ui/StatCard";
+import { StatusBadge } from "../../components/ui/Badge";
 
 
 // ==========================================
@@ -281,12 +284,7 @@ export default function DoctorDashboardPage() {
         <div className="flex items-center gap-3 text-slate-600">
 
           <Loader2
-            className="
-              h-6
-              w-6
-              animate-spin
-              text-teal-600
-            "
+            className="h-6 w-6 animate-spin text-brand-600"
           />
 
           <span>
@@ -308,49 +306,21 @@ export default function DoctorDashboardPage() {
 
   return (
 
-    <main className="min-h-screen bg-slate-50 px-6 py-10">
-
-      <div className="mx-auto max-w-7xl">
+    <main className="cv-fade-in min-h-screen bg-slate-50">
 
 
-        {/* ================================= */}
-        {/* HEADER */}
-        {/* ================================= */}
+      {/* ================================= */}
+      {/* HEADER */}
+      {/* ================================= */}
 
-        <div>
-
-          <p
-            className="
-              text-sm
-              font-semibold
-              uppercase
-              tracking-wider
-              text-teal-600
-            "
-          >
-            Doctor Portal
-          </p>
+      <PageHeader
+        eyebrow="Doctor portal"
+        title="Doctor Dashboard"
+        subtitle="Manage your patients and appointments."
+      />
 
 
-          <h1
-            className="
-              mt-2
-              text-3xl
-              font-bold
-              text-[#0B2942]
-            "
-          >
-            Doctor Dashboard
-          </h1>
-
-
-          <p className="mt-2 text-slate-500">
-
-            Manage your patients and appointments.
-
-          </p>
-
-        </div>
+      <div className="cv-container py-10">
 
 
         {/* ================================= */}
@@ -359,18 +329,7 @@ export default function DoctorDashboardPage() {
 
         {error && (
 
-          <div
-            className="
-              mt-6
-              rounded-2xl
-              border
-              border-red-100
-              bg-red-50
-              p-4
-              text-sm
-              text-red-600
-            "
-          >
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
 
             {error}
 
@@ -383,230 +342,43 @@ export default function DoctorDashboardPage() {
         {/* STATS */}
         {/* ================================= */}
 
-        <div
-          className="
-            mt-8
-            grid
-            gap-5
-            md:grid-cols-3
-          "
-        >
+        <div className="grid gap-5 md:grid-cols-3">
 
 
           {/* ================================= */}
           {/* TODAY */}
           {/* ================================= */}
 
-          <div
-            className="
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              p-6
-              shadow-sm
-            "
-          >
-
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-              "
-            >
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-
-                  Today's Appointments
-
-                </p>
-
-
-                <p
-                  className="
-                    mt-2
-                    text-3xl
-                    font-bold
-                    text-[#0B2942]
-                  "
-                >
-
-                  {todayAppointments.length}
-
-                </p>
-
-              </div>
-
-
-              <div
-                className="
-                  flex
-                  h-12
-                  w-12
-                  items-center
-                  justify-center
-                  rounded-xl
-                  bg-teal-50
-                  text-teal-600
-                "
-              >
-
-                <CalendarDays
-                  className="h-6 w-6"
-                />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={CalendarDays}
+            label="Today's Appointments"
+            value={todayAppointments.length}
+            accent="brand"
+          />
 
 
           {/* ================================= */}
           {/* TOTAL PATIENTS */}
           {/* ================================= */}
 
-          <div
-            className="
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              p-6
-              shadow-sm
-            "
-          >
-
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-              "
-            >
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-
-                  Total Patients
-
-                </p>
-
-
-                <p
-                  className="
-                    mt-2
-                    text-3xl
-                    font-bold
-                    text-[#0B2942]
-                  "
-                >
-
-                  {totalPatients}
-
-                </p>
-
-              </div>
-
-
-              <div
-                className="
-                  flex
-                  h-12
-                  w-12
-                  items-center
-                  justify-center
-                  rounded-xl
-                  bg-blue-50
-                  text-blue-600
-                "
-              >
-
-                <Users
-                  className="h-6 w-6"
-                />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={Users}
+            label="Total Patients"
+            value={totalPatients}
+            accent="sky"
+          />
 
 
           {/* ================================= */}
           {/* PENDING */}
           {/* ================================= */}
 
-          <div
-            className="
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              p-6
-              shadow-sm
-            "
-          >
-
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-              "
-            >
-
-              <div>
-
-                <p className="text-sm text-slate-500">
-
-                  Pending Appointments
-
-                </p>
-
-
-                <p
-                  className="
-                    mt-2
-                    text-3xl
-                    font-bold
-                    text-[#0B2942]
-                  "
-                >
-
-                  {pendingAppointments.length}
-
-                </p>
-
-              </div>
-
-
-              <div
-                className="
-                  flex
-                  h-12
-                  w-12
-                  items-center
-                  justify-center
-                  rounded-xl
-                  bg-amber-50
-                  text-amber-600
-                "
-              >
-
-                <Clock
-                  className="h-6 w-6"
-                />
-
-              </div>
-
-            </div>
-
-          </div>
+          <StatCard
+            icon={Clock}
+            label="Pending Appointments"
+            value={pendingAppointments.length}
+            accent="amber"
+          />
 
         </div>
 
@@ -615,51 +387,27 @@ export default function DoctorDashboardPage() {
         {/* APPOINTMENTS */}
         {/* ================================= */}
 
-        <section
-          className="
-            mt-8
-            overflow-hidden
-            rounded-2xl
-            border
-            border-slate-200
-            bg-white
-            shadow-sm
-          "
-        >
+        <section className="cv-card mt-10 overflow-hidden p-0">
 
 
           {/* ================================= */}
           {/* SECTION HEADER */}
           {/* ================================= */}
 
-          <div
-            className="
-              border-b
-              border-slate-200
-              p-6
-            "
-          >
+          <div className="border-b border-slate-100 p-6">
 
-            <h2
-              className="
-                text-xl
-                font-bold
-                text-[#0B2942]
-              "
-            >
+            <p className="cv-eyebrow">
+              Schedule
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900">
 
               Appointments
 
             </h2>
 
 
-            <p
-              className="
-                mt-1
-                text-sm
-                text-slate-500
-              "
-            >
+            <p className="mt-1 text-sm text-slate-500">
 
               Patient appointments assigned to you.
 
@@ -674,43 +422,23 @@ export default function DoctorDashboardPage() {
 
           {appointments.length === 0 ? (
 
-            <div
-              className="
-                p-10
-                text-center
-              "
-            >
+            <div className="p-10 text-center">
 
-              <CalendarDays
-                className="
-                  mx-auto
-                  h-10
-                  w-10
-                  text-slate-300
-                "
-              />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+
+                <CalendarDays className="h-7 w-7" />
+
+              </div>
 
 
-              <p
-                className="
-                  mt-3
-                  font-semibold
-                  text-slate-700
-                "
-              >
+              <p className="mt-4 font-semibold text-slate-800">
 
                 No appointments
 
               </p>
 
 
-              <p
-                className="
-                  mt-1
-                  text-sm
-                  text-slate-500
-                "
-              >
+              <p className="mt-1 text-sm text-slate-500">
 
                 You don't have any appointments yet.
 
@@ -720,12 +448,7 @@ export default function DoctorDashboardPage() {
 
           ) : (
 
-            <div
-              className="
-                divide-y
-                divide-slate-100
-              "
-            >
+            <div className="divide-y divide-slate-100">
 
               {appointments.map(
                 (appointment) => {
@@ -743,11 +466,7 @@ export default function DoctorDashboardPage() {
 
                     <div
                       key={appointment.id}
-                      className="
-                        p-6
-                        transition
-                        hover:bg-slate-50
-                      "
+                      className="p-6 transition hover:bg-slate-50"
                     >
 
 
@@ -755,44 +474,16 @@ export default function DoctorDashboardPage() {
                       {/* TOP SECTION */}
                       {/* ================================= */}
 
-                      <div
-                        className="
-                          flex
-                          flex-col
-                          gap-5
-                          lg:flex-row
-                          lg:items-center
-                          lg:justify-between
-                        "
-                      >
+                      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 
 
                         {/* ================================= */}
                         {/* PATIENT */}
                         {/* ================================= */}
 
-                        <div
-                          className="
-                            flex
-                            items-start
-                            gap-4
-                          "
-                        >
+                        <div className="flex items-start gap-4">
 
-                          <div
-                            className="
-                              flex
-                              h-12
-                              w-12
-                              shrink-0
-                              items-center
-                              justify-center
-                              rounded-full
-                              bg-teal-50
-                              font-bold
-                              text-teal-700
-                            "
-                          >
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700">
 
                             {patient?.name
                               ?.charAt(0)
@@ -804,12 +495,7 @@ export default function DoctorDashboardPage() {
 
                           <div>
 
-                            <h3
-                              className="
-                                font-semibold
-                                text-slate-900
-                              "
-                            >
+                            <h3 className="font-semibold text-slate-900">
 
                               {patient?.name ||
                                 "Unknown Patient"}
@@ -819,23 +505,9 @@ export default function DoctorDashboardPage() {
 
                             {patient?.email && (
 
-                              <div
-                                className="
-                                  mt-1
-                                  flex
-                                  items-center
-                                  gap-2
-                                  text-sm
-                                  text-slate-500
-                                "
-                              >
+                              <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
 
-                                <Mail
-                                  className="
-                                    h-4
-                                    w-4
-                                  "
-                                />
+                                <Mail className="h-4 w-4" />
 
                                 {patient.email}
 
@@ -846,23 +518,9 @@ export default function DoctorDashboardPage() {
 
                             {patient?.phone && (
 
-                              <div
-                                className="
-                                  mt-1
-                                  flex
-                                  items-center
-                                  gap-2
-                                  text-sm
-                                  text-slate-500
-                                "
-                              >
+                              <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
 
-                                <Phone
-                                  className="
-                                    h-4
-                                    w-4
-                                  "
-                                />
+                                <Phone className="h-4 w-4" />
 
                                 {patient.phone}
 
@@ -879,21 +537,9 @@ export default function DoctorDashboardPage() {
                         {/* DATE / TIME / STATUS */}
                         {/* ================================= */}
 
-                        <div
-                          className="
-                            flex
-                            flex-col
-                            gap-2
-                            lg:text-right
-                          "
-                        >
+                        <div className="flex flex-col items-start gap-2 lg:items-end">
 
-                          <p
-                            className="
-                              font-semibold
-                              text-teal-600
-                            "
-                          >
+                          <p className="font-semibold text-brand-600">
 
                             {appointmentDate.toLocaleDateString(
                               "en-IN",
@@ -907,12 +553,7 @@ export default function DoctorDashboardPage() {
                           </p>
 
 
-                          <p
-                            className="
-                              text-sm
-                              text-slate-500
-                            "
-                          >
+                          <p className="text-sm text-slate-500">
 
                             {appointmentDate.toLocaleTimeString(
                               "en-IN",
@@ -925,48 +566,9 @@ export default function DoctorDashboardPage() {
                           </p>
 
 
-                          <div>
-
-                            <span
-                              className={`
-                                inline-flex
-                                rounded-full
-                                px-3
-                                py-1
-                                text-xs
-                                font-semibold
-
-                                ${
-                                  appointment.status ===
-                                  "PENDING"
-
-                                    ? "bg-amber-50 text-amber-700"
-
-                                    : appointment.status ===
-                                      "CONFIRMED"
-
-                                    ? "bg-green-50 text-green-700"
-
-                                    : appointment.status ===
-                                      "COMPLETED"
-
-                                    ? "bg-blue-50 text-blue-700"
-
-                                    : appointment.status ===
-                                      "CANCELLED"
-
-                                    ? "bg-red-50 text-red-700"
-
-                                    : "bg-slate-100 text-slate-600"
-                                }
-                              `}
-                            >
-
-                              {appointment.status}
-
-                            </span>
-
-                          </div>
+                          <StatusBadge
+                            status={appointment.status}
+                          />
 
                         </div>
 
@@ -979,37 +581,16 @@ export default function DoctorDashboardPage() {
 
                       {appointment.reason && (
 
-                        <div
-                          className="
-                            mt-5
-                            rounded-xl
-                            bg-slate-50
-                            p-4
-                          "
-                        >
+                        <div className="mt-5 rounded-xl bg-navy-50 p-4">
 
-                          <p
-                            className="
-                              text-xs
-                              font-semibold
-                              uppercase
-                              tracking-wide
-                              text-slate-400
-                            "
-                          >
+                          <p className="cv-eyebrow">
 
                             Reason
 
                           </p>
 
 
-                          <p
-                            className="
-                              mt-1
-                              text-sm
-                              text-slate-700
-                            "
-                          >
+                          <p className="mt-1 text-sm text-navy-800">
 
                             {appointment.reason}
 
@@ -1024,16 +605,7 @@ export default function DoctorDashboardPage() {
                       {/* ACTION BUTTONS */}
                       {/* ================================= */}
 
-                      <div
-                        className="
-                          mt-5
-                          flex
-                          flex-col
-                          gap-3
-                          sm:flex-row
-                          sm:justify-end
-                        "
-                      >
+                      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
 
 
                         {/* ================================= */}
@@ -1043,8 +615,9 @@ export default function DoctorDashboardPage() {
                         {appointment.status ===
                           "PENDING" && (
 
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             disabled={
                               confirmingId ===
                               appointment.id
@@ -1054,24 +627,6 @@ export default function DoctorDashboardPage() {
                                 appointment.id
                               )
                             }
-                            className="
-                              inline-flex
-                              items-center
-                              justify-center
-                              gap-2
-                              rounded-xl
-                              bg-green-600
-                              px-5
-                              py-3
-                              text-sm
-                              font-semibold
-                              text-white
-                              shadow-sm
-                              transition
-                              hover:bg-green-700
-                              disabled:cursor-not-allowed
-                              disabled:opacity-60
-                            "
                           >
 
                             {confirmingId ===
@@ -1079,11 +634,7 @@ export default function DoctorDashboardPage() {
 
                               <>
                                 <Loader2
-                                  className="
-                                    h-5
-                                    w-5
-                                    animate-spin
-                                  "
+                                  className="h-5 w-5 animate-spin"
                                 />
 
                                 Confirming...
@@ -1094,10 +645,7 @@ export default function DoctorDashboardPage() {
 
                               <>
                                 <CheckCircle
-                                  className="
-                                    h-5
-                                    w-5
-                                  "
+                                  className="h-5 w-5"
                                 />
 
                                 Confirm Appointment
@@ -1106,7 +654,7 @@ export default function DoctorDashboardPage() {
 
                             )}
 
-                          </button>
+                          </Button>
 
                         )}
 
@@ -1118,42 +666,21 @@ export default function DoctorDashboardPage() {
                         {appointment.status ===
                           "CONFIRMED" && (
 
-                          <button
+                          <Button
                             type="button"
+                            variant="primary"
                             onClick={() =>
                               handleJoinVideoCall(
                                 appointment.id
                               )
                             }
-                            className="
-                              inline-flex
-                              items-center
-                              justify-center
-                              gap-2
-                              rounded-xl
-                              bg-teal-600
-                              px-5
-                              py-3
-                              text-sm
-                              font-semibold
-                              text-white
-                              shadow-sm
-                              transition
-                              hover:bg-teal-700
-                              active:scale-[0.98]
-                            "
                           >
 
-                            <Video
-                              className="
-                                h-5
-                                w-5
-                              "
-                            />
+                            <Video className="h-5 w-5" />
 
                             Join Video Call
 
-                          </button>
+                          </Button>
 
                         )}
 

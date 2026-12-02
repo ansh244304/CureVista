@@ -84,8 +84,18 @@ export const authMiddleware = async (
   next: NextFunction
 ) => {
   try {
+    const headers = new Headers();
+
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (typeof value === "string") {
+        headers.set(key, value);
+      } else if (Array.isArray(value)) {
+        headers.set(key, value.join(", "));
+      }
+    }
+
     const session = await auth.api.getSession({
-      headers: req.headers,
+      headers,
     });
 
     if (!session?.user) {

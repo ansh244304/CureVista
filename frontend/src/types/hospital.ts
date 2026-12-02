@@ -23,6 +23,25 @@ export interface Hospital {
 
   website?: string | null;
 
+  // New/optional detail fields. Show labelled placeholders until populated.
+  type?: string | null;
+
+  accreditation?: string | null;
+
+  beds?: number | null;
+
+  departments?: number | null;
+
+  rating?: number | null;
+
+  reviewCount?: number | null;
+
+  opdHours?: string | null;
+
+  specialities?: string[] | null;
+
+  facilities?: string[] | null;
+
   createdAt?: string;
 
   updatedAt?: string;

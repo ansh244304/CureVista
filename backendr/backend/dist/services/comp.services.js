@@ -3,13 +3,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.compareSurgeriesService = void 0;
 const Prisma_1 = require("../config/Prisma");
 const compareSurgeriesService = async (name, city, sort = "low") => {
-    // 1. Find surgeries
-    const surgeries = await Prisma_1.prisma.surgery.findMany({
+    // 1. Find hospital-surgery entries matching the surgery name
+    const entries = await Prisma_1.prisma.hospitalSurgery.findMany({
         where: {
-            // Search surgery name
-            name: {
-                contains: name,
-                mode: "insensitive",
+            surgery: {
+                name: {
+                    contains: name,
+                    mode: "insensitive",
+                },
             },
             // If city is given, filter hospitals by city
             ...(city && {
@@ -21,19 +22,19 @@ const compareSurgeriesService = async (name, city, sort = "low") => {
                 },
             }),
         },
-        // Get hospital information
         include: {
+            surgery: true,
             hospital: true,
         },
         // Sort by price
         orderBy: {
-            basePrice: sort === "high"
+            price: sort === "high"
                 ? "desc"
                 : "asc",
         },
     });
     // 2. No results
-    if (surgeries.length === 0) {
+    if (entries.length === 0) {
         return {
             count: 0,
             cheapest: null,
@@ -41,25 +42,25 @@ const compareSurgeriesService = async (name, city, sort = "low") => {
         };
     }
     // 3. Find cheapest price
-    const cheapestPrice = Math.min(...surgeries.map((surgery) => surgery.basePrice));
+    const cheapestPrice = Math.min(...entries.map((entry) => entry.price));
     // 4. Add comparison information
-    const results = surgeries.map((surgery) => {
-        const difference = surgery.basePrice - cheapestPrice;
+    const results = entries.map((entry) => {
+        const difference = entry.price - cheapestPrice;
         return {
-            id: surgery.id,
-            surgeryName: surgery.name,
-            category: surgery.category,
-            price: surgery.basePrice,
-            description: surgery.description,
+            id: entry.id,
+            surgeryName: entry.surgery.name,
+            category: entry.surgery.category,
+            price: entry.price,
+            description: entry.description ?? entry.surgery.description,
             hospital: {
-                id: surgery.hospital.id,
-                name: surgery.hospital.name,
-                city: surgery.hospital.city,
-                address: surgery.hospital.address,
-                imageUrl: surgery.hospital.imageUrl,
+                id: entry.hospital.id,
+                name: entry.hospital.name,
+                city: entry.hospital.city,
+                address: entry.hospital.address,
+                imageUrl: entry.hospital.imageUrl,
             },
             // Smart comparison
-            isLowestPrice: surgery.basePrice ===
+            isLowestPrice: entry.price ===
                 cheapestPrice,
             priceDifference: difference,
         };

@@ -23,7 +23,7 @@ const verifyPayment = async (req, res, next) => {
         if (!req.user?.id)
             return res.status(401).json({ success: false, message: "Unauthorized" });
         const { orderId, razorpayPaymentId, razorpaySignature } = req.body;
-        const appointment = await (0, payment_services_1.verifyPaymentService)(orderId, razorpayPaymentId, razorpaySignature);
+        const appointment = await (0, payment_services_1.verifyPaymentService)(orderId, razorpayPaymentId, razorpaySignature, req.user.id);
         res.json({ success: true, message: "Payment successful and appointment confirmed", appointment });
     }
     catch (error) {

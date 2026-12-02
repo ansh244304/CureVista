@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import {
-  Calendar,
   Clock,
   IndianRupee,
+  ShieldCheck,
+  UserRound,
+  CheckCircle2,
 } from "lucide-react";
 
-import {
-  createPaymentOrder,
-  verifyPayment,
-} from "../../api/paymentApi";
+import { createPaymentOrder, verifyPayment } from "../../api/paymentApi";
+
+import { PageHeader } from "../../components/ui/SectionHeading";
+import { Field, Input, Textarea } from "../../components/ui/Input";
+import { Button } from "../../components/ui/Button";
 
 declare global {
   interface Window {
@@ -26,6 +29,9 @@ declare global {
 
 export default function BookAppointmentPage() {
   const { doctorId } = useParams();
+  const [searchParams] = useSearchParams();
+
+  const hospitalName = searchParams.get("hospitalName");
 
   const navigate = useNavigate();
 
@@ -40,14 +46,11 @@ export default function BookAppointmentPage() {
     doctor?: { user?: { name?: string } };
   } | null>(null);
 
-
   // ==========================================
   // BOOK APPOINTMENT
   // ==========================================
 
-  const handleSubmit = async (
-    event: FormEvent
-  ) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
 
     if (!doctorId) {
@@ -56,9 +59,7 @@ export default function BookAppointmentPage() {
     }
 
     if (!date) {
-      setError(
-        "Please select appointment date and time."
-      );
+      setError("Please select appointment date and time.");
       return;
     }
 
@@ -76,27 +77,20 @@ export default function BookAppointmentPage() {
        * 2026-08-25T05:00:00.000Z
        */
 
-      const isoDate =
-        new Date(date).toISOString();
+      const isoDate = new Date(date).toISOString();
 
-      console.log(
-        "Appointment request:",
-        {
-          doctorId,
-          date: isoDate,
-          reason,
-          notes,
-        }
-      );
-
+      console.log("Appointment request:", {
+        doctorId,
+        date: isoDate,
+        reason,
+        notes,
+      });
 
       const order = await createPaymentOrder({
         doctorId,
         date: isoDate,
-        reason:
-          reason.trim() || undefined,
-        notes:
-          notes.trim() || undefined,
+        reason: reason.trim() || undefined,
+        notes: notes.trim() || undefined,
       });
       if (!window.Razorpay) throw new Error("Payment gateway failed to load. Please refresh and try again.");
       const checkout = new window.Razorpay({
@@ -127,33 +121,20 @@ export default function BookAppointmentPage() {
       checkout.open();
       return;
 
-
     } catch (err: unknown) {
       const responseError = err as {
         response?: { status?: number; data?: { message?: string } };
       };
 
-      console.error(
-        "Appointment error:",
-        err
-      );
+      console.error("Appointment error:", err);
 
-      console.log(
-        "STATUS:",
-        responseError.response?.status
-      );
+      console.log("STATUS:", responseError.response?.status);
 
-      console.log(
-        "BACKEND RESPONSE:",
-        responseError.response?.data
-      );
-
+      console.log("BACKEND RESPONSE:", responseError.response?.data);
 
       setError(
-        responseError.response?.data?.message ||
-        "Unable to book appointment."
+        responseError.response?.data?.message || "Unable to book appointment."
       );
-
 
     } finally {
 
@@ -162,280 +143,211 @@ export default function BookAppointmentPage() {
     }
   };
 
-
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-12">
+    <div className="cv-fade-in">
+      <PageHeader
+        eyebrow="Appointment"
+        title="Pay & Book Appointment"
+        subtitle="Choose your preferred date and provide information for the doctor."
+      />
 
-      <div className="mx-auto max-w-2xl">
+      <div className="cv-container py-10 sm:py-14">
+        {success ? (
+          /* ================================= */
+          /* SUCCESS */
+          /* ================================= */
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-
-
-          {/* ================================= */}
-          {/* HEADER */}
-          {/* ================================= */}
-
-          <p className="font-semibold text-teal-600">
-            APPOINTMENT
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">
-            Pay & Book Appointment
-          </h1>
-
-          <p className="mt-3 text-sm text-slate-500">
-            Choose your preferred date and provide
-            information for the doctor.
-          </p>
-
-
-          {/* ================================= */}
-          {/* ERROR */}
-          {/* ================================= */}
-
-          {error && (
-            <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-600">
-              {error}
-            </div>
-          )}
-
-
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 space-y-6"
-          >
-
-
-            {/* ================================= */}
-            {/* DATE */}
-            {/* ================================= */}
-
-            <div>
-
-              <label
-                htmlFor="date"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Appointment Date & Time
-              </label>
-
-              <div className="relative">
-
-                <Calendar
-                  className="
-                    absolute
-                    left-3
-                    top-1/2
-                    h-5
-                    w-5
-                    -translate-y-1/2
-                    text-teal-600
-                  "
-                />
-
-                <input
-                  id="date"
-                  type="datetime-local"
-                  required
-                  value={date}
-                  onChange={(e) =>
-                    setDate(e.target.value)
-                  }
-                  className="
-                    w-full
-                    rounded-xl
-                    border
-                    border-slate-200
-                    bg-slate-50
-                    py-3
-                    pl-11
-                    pr-4
-                    outline-none
-                    focus:border-teal-500
-                    focus:ring-2
-                    focus:ring-teal-500/20
-                  "
-                />
-
-              </div>
-
+          <div className="cv-card mx-auto max-w-xl text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+              <CheckCircle2 className="h-9 w-9" />
             </div>
 
+            <h2 className="mt-5 text-2xl font-bold text-slate-900">
+              Payment Successful
+            </h2>
 
-            {/* ================================= */}
-            {/* REASON */}
-            {/* ================================= */}
+            <p className="mt-1 text-emerald-700">Appointment Confirmed</p>
 
-            <div>
-
-              <label
-                htmlFor="reason"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Reason
-              </label>
-
-              <input
-                id="reason"
-                type="text"
-                value={reason}
-                onChange={(e) =>
-                  setReason(e.target.value)
-                }
-                placeholder="Why are you booking this appointment?"
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-slate-50
-                  px-4
-                  py-3
-                  outline-none
-                  focus:border-teal-500
-                  focus:ring-2
-                  focus:ring-teal-500/20
-                "
-              />
-
+            <div className="mt-6 space-y-2 rounded-2xl bg-navy-50 p-5 text-left text-sm text-slate-600">
+              <p>
+                Doctor:{" "}
+                <span className="font-semibold text-slate-900">
+                  {success.doctor?.user?.name || success.doctorId}
+                </span>
+              </p>
+              <p>
+                Date: {new Date(success.date).toLocaleDateString()}
+              </p>
+              <p>
+                Time:{" "}
+                {new Date(success.date).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+              <p>
+                Amount:{" "}
+                <span className="font-semibold text-slate-900">
+                  ₹{success.appointmentFee}
+                </span>
+              </p>
+              <p>
+                Appointment ID: {success.id}
+              </p>
             </div>
 
-
-            {/* ================================= */}
-            {/* NOTES */}
-            {/* ================================= */}
-
-            <div>
-
-              <label
-                htmlFor="notes"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Additional Notes
-              </label>
-
-              <textarea
-                id="notes"
-                rows={4}
-                value={notes}
-                onChange={(e) =>
-                  setNotes(e.target.value)
-                }
-                placeholder="Any additional information..."
-                className="
-                  w-full
-                  resize-none
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-slate-50
-                  px-4
-                  py-3
-                  outline-none
-                  focus:border-teal-500
-                  focus:ring-2
-                  focus:ring-teal-500/20
-                "
-              />
-
-            </div>
-
-
-            {/* ================================= */}
-            {/* CUREVISTA FEE - DISPLAY ONLY */}
-            {/* ================================= */}
-
-            <div className="rounded-2xl border border-teal-100 bg-teal-50 p-5">
-
-              <div className="flex items-center gap-3">
-
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-teal-100
-                    text-teal-600
-                  "
-                >
-                  <IndianRupee className="h-5 w-5" />
-                </div>
-
-                <div>
-
-                  <p className="font-semibold text-slate-900">
-                    CureVista Booking Fee
-                  </p>
-
-                  <p className="text-sm text-slate-500">
-                    ₹5 platform booking charge
-                  </p>
-
-                </div>
-
-              </div>
-
-              <p className="mt-3 text-xs text-slate-400">Secure payment powered by Razorpay.</p>
-
-            </div>
-
-
-            {/* ================================= */}
-            {/* BUTTON */}
-            {/* ================================= */}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                flex
-                w-full
-                items-center
-                justify-center
-                gap-2
-                rounded-xl
-                bg-teal-600
-                py-4
-                font-semibold
-                text-white
-                transition
-                hover:bg-teal-700
-                disabled:cursor-not-allowed
-                disabled:opacity-60
-              "
+            <Button
+              type="button"
+              onClick={() => navigate("/appointments")}
+              className="mt-6"
             >
+              View appointments
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-5">
+            {/* ================================= */}
+            {/* DOCTOR SUMMARY */}
+            {/* ================================= */}
 
-              <Clock className="h-5 w-5" />
+            <div className="lg:col-span-2">
+              <div className="cv-card">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    <UserRound className="h-7 w-7" />
+                  </div>
 
-              {loading
-                ? "Opening Payment..."
-                : "Pay & Book Appointment"}
+                  <div>
+                    <h2 className="font-bold text-slate-900">
+                      Doctor Consultation
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      Video consultation with your doctor
+                    </p>
+                  </div>
+                </div>
 
-            </button>
+                <div className="mt-6 space-y-3 border-t border-slate-100 pt-6 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Doctor ID</span>
+                    <span className="font-medium text-slate-700">
+                      {doctorId}
+                    </span>
+                  </div>
 
-          </form>
-          {success && (
-            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-800">
-              <p className="font-bold">✓ Payment Successful</p>
-              <p>✓ Appointment Confirmed</p>
-              <div className="mt-3 space-y-1 text-sm">
-                <p>Doctor: {success.doctor?.user?.name || success.doctorId}</p>
-                <p>Date: {new Date(success.date).toLocaleDateString()}</p>
-                <p>Time: {new Date(success.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-                <p>Amount: ₹{success.appointmentFee}</p>
-                <p>Appointment ID: {success.id}</p>
+                  {hospitalName && (
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="shrink-0 text-slate-500">Hospital</span>
+                      <span className="text-right font-medium text-slate-700">
+                        {hospitalName}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Consultation type</span>
+                    <span className="font-medium text-slate-700">Video</span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                    <IndianRupee className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <p className="font-semibold text-slate-900">
+                      CureVista Booking Fee
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      ₹5 platform booking charge
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+                  <ShieldCheck className="h-4 w-4" />
+                  Secure payment powered by Razorpay.
+                </p>
               </div>
-              <button type="button" onClick={() => navigate("/appointments")} className="mt-4 font-semibold underline">View appointments</button>
             </div>
-          )}
 
-        </div>
+            {/* ================================= */}
+            {/* BOOKING FORM */}
+            {/* ================================= */}
 
+            <div className="lg:col-span-3">
+              <div className="cv-card">
+                {error && (
+                  <div className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+                    {error}
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* DATE */}
+
+                  <Field label="Appointment Date & Time" htmlFor="date">
+                    <Input
+                      id="date"
+                      type="datetime-local"
+                      required
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                    />
+                  </Field>
+
+                  {/* REASON */}
+
+                  <Field label="Reason" htmlFor="reason">
+                    <Input
+                      id="reason"
+                      type="text"
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="Why are you booking this appointment?"
+                    />
+                  </Field>
+
+                  {/* NOTES */}
+
+                  <Field label="Additional Notes" htmlFor="notes">
+                    <Textarea
+                      id="notes"
+                      rows={4}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Any additional information..."
+                    />
+                  </Field>
+
+                  {/* FEE SUMMARY */}
+
+                  <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                    <span className="text-sm font-medium text-slate-600">
+                      Total payable now
+                    </span>
+                    <span className="text-lg font-bold text-slate-900">₹5</span>
+                  </div>
+
+                  {/* BUTTON */}
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={loading}
+                    className="w-full"
+                  >
+                    <Clock className="h-5 w-5" />
+
+                    {loading ? "Opening Payment..." : "Pay & Book Appointment"}
+                  </Button>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-
-    </main>
+    </div>
   );
 }

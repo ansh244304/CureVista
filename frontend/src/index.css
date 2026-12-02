@@ -1,56 +1,71 @@
-/* src/index.css */
-
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
+@theme {
+  --color-brand-50: #f0fdf9;
+  --color-brand-100: #ccfbef;
+  --color-brand-200: #99f6e0;
+  --color-brand-300: #5eead0;
+  --color-brand-400: #2dd4b0;
+  --color-brand-500: #14b89a;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e56;
+  --color-brand-900: #134e44;
+  --color-brand-950: #042f2a;
 
-/* ============================= */
-/* ROOT */
-/* ============================= */
+  --color-navy-50: #f1f6fa;
+  --color-navy-100: #dfeaf3;
+  --color-navy-200: #c3d8e8;
+  --color-navy-300: #97bcd6;
+  --color-navy-400: #6599be;
+  --color-navy-500: #437ba4;
+  --color-navy-600: #316189;
+  --color-navy-700: #284f71;
+  --color-navy-800: #24435e;
+  --color-navy-900: #0b2942;
+  --color-navy-950: #071b2d;
 
-:root {
-  font-family: "Inter", system-ui, sans-serif;
+  --color-gold-300: #ecd07a;
+  --color-gold-400: #e0b54a;
+  --color-gold-500: #c89b3c;
+  --color-gold-600: #a97e2a;
 
-  color: #0b2942;
+  --color-cv-ink: #0b1b2b;
+  --color-cv-muted: #44566a;
+  --color-cv-primary: #0b7a6b;
+  --color-cv-primary-hover: #086457;
+  --color-cv-deep: #0b3b36;
+  --color-cv-page: #f4f7f8;
+  --color-cv-line: #e3e9ec;
+  --color-cv-chip: #eef5f4;
 
-  background: #f8fafc;
-
-  font-synthesis: none;
-
-  text-rendering: optimizeLegibility;
-
-  -webkit-font-smoothing: antialiased;
-
-  -moz-osx-font-smoothing: grayscale;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
 
-
-/* ============================= */
-/* BODY */
-/* ============================= */
+:root {
+  font-family: var(--font-sans);
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
 html {
   scroll-behavior: smooth;
 }
 
-
 body {
   margin: 0;
-
   min-width: 320px;
-
   min-height: 100vh;
-
   background: #f8fafc;
-
-  color: #0b2942;
+  color: #0f172a;
 }
-
-
-/* ============================= */
-/* HEADINGS */
-/* ============================= */
 
 h1,
 h2,
@@ -58,48 +73,25 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Space Grotesk", sans-serif;
-
+  font-family: var(--font-display);
   margin: 0;
 }
 
-
-/* ============================= */
-/* LINKS */
-/* ============================= */
-
 a {
   color: inherit;
-
   text-decoration: none;
 }
 
-
-/* ============================= */
-/* BUTTONS */
-/* ============================= */
-
 button {
   font-family: inherit;
-
   cursor: pointer;
 }
-
-
-/* ============================= */
-/* INPUTS */
-/* ============================= */
 
 input,
 textarea,
 select {
   font-family: inherit;
 }
-
-
-/* ============================= */
-/* SCROLLBAR */
-/* ============================= */
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -111,7 +103,6 @@ select {
 
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-
   border-radius: 999px;
 }
 
@@ -119,114 +110,135 @@ select {
   background: #94a3b8;
 }
 
-
-/* ============================= */
-/* SELECTION */
-/* ============================= */
-
 ::selection {
   background: #99f6e4;
-
   color: #0b2942;
 }
 
-
-/* ============================= */
-/* COMMON CUREVISTA CLASSES */
-/* ============================= */
-
 @layer components {
+  .cv-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
 
   .cv-card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)];
   }
 
-
-  .cv-button {
-    @apply rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60;
+  .cv-card-hover {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_16px_40px_-16px_rgba(13,148,136,0.25)];
   }
 
-
-  .cv-button-outline {
-    @apply rounded-xl border border-teal-200 bg-white px-5 py-3 font-semibold text-teal-700 transition hover:bg-teal-50;
+  .cv-eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-brand-600;
   }
 
+  .cv-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_8px_20px_-8px_rgba(13,148,136,0.5)] transition duration-200 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cv-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 transition duration-200 hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cv-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 transition duration-200 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cv-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cv-btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+
+  .cv-btn-sm {
+    @apply px-3.5 py-2 text-xs;
+  }
 
   .cv-input {
-    @apply w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20;
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10;
   }
 
-
-  .cv-container {
-    @apply mx-auto w-full max-w-7xl px-6 lg:px-8;
+  .cv-label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
   }
 
+  .cv-chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .cv-section {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
 }
-
-
-/* ============================= */
-/* LOADING ANIMATION */
-/* ============================= */
 
 @keyframes cv-pulse {
   0%,
   100% {
     opacity: 1;
   }
-
   50% {
     opacity: 0.5;
   }
 }
 
-
 .cv-pulse {
   animation: cv-pulse 1.5s ease-in-out infinite;
 }
 
-
-/* ============================= */
-/* FADE IN */
-/* ============================= */
-
 @keyframes cv-fade-in {
   from {
     opacity: 0;
-
     transform: translateY(8px);
   }
-
   to {
     opacity: 1;
-
     transform: translateY(0);
   }
 }
-
 
 .cv-fade-in {
   animation: cv-fade-in 0.4s ease-out;
 }
 
+@keyframes cv-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
 
-/* ============================= */
-/* REDUCED MOTION */
-/* ============================= */
+.cv-float {
+  animation: cv-float 5s ease-in-out infinite;
+}
+
+@keyframes cv-ecg {
+  0% {
+    stroke-dashoffset: 600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cv-ecg path {
+  stroke-dasharray: 600;
+  animation: cv-ecg 3s linear infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-
   html {
     scroll-behavior: auto;
   }
-
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-
     animation-iteration-count: 1 !important;
-
     transition-duration: 0.01ms !important;
   }
-
 }

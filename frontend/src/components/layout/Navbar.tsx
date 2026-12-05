@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Activity, ChevronDown, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { cn } from "../../utils/cn";
+import { getDashboardPath, hasDashboard } from "../../utils/dashboard";
 
 const NAV_ITEMS = [
   { label: "Hospitals", href: "/hospitals" },
@@ -21,7 +22,8 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const dashboardPath = user?.role === "doctor" ? "/doctor/dashboard" : "/patient/dashboard";
+  const dashboardPath = getDashboardPath(user?.role);
+  const showDashboard = hasDashboard(user?.role);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -59,13 +61,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-lg">
       <div className="cv-container">
         <div className="flex h-16 items-center justify-between gap-4 lg:h-[72px]">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_6px_16px_-6px_rgba(13,148,136,0.6)]">
-              <Activity className="h-5 w-5 text-white" strokeWidth={2.4} />
-            </span>
-            <span className="font-display text-[21px] font-extrabold tracking-tight text-navy-900">
-              Cure<span className="text-brand-600">Vista</span>
-            </span>
+          <Link to="/" className="flex shrink-0 items-center">
+            <img src="/curevista-logo.png" alt="CureVista" className="h-10 w-auto object-contain" />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex">
@@ -119,12 +116,14 @@ export default function Navbar() {
                     >
                       <UserIcon className="h-4 w-4" /> Profile
                     </Link>
-                    <Link
-                      to={dashboardPath}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
-                    >
-                      <LayoutDashboard className="h-4 w-4" /> Dashboard
-                    </Link>
+                    {showDashboard && (
+                      <Link
+                        to={dashboardPath}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        <LayoutDashboard className="h-4 w-4" /> Dashboard
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -186,9 +185,11 @@ export default function Navbar() {
                   <Link to="/profile" className="cv-btn-outline w-full">
                     Profile
                   </Link>
-                  <Link to={dashboardPath} className="cv-btn-outline w-full">
-                    Dashboard
-                  </Link>
+                  {showDashboard && (
+                    <Link to={dashboardPath} className="cv-btn-outline w-full">
+                      Dashboard
+                    </Link>
+                  )}
                   <button type="button" onClick={handleLogout} className="cv-btn-danger w-full">
                     Sign out
                   </button>

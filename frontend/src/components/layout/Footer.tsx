@@ -1,5 +1,7 @@
-import { Activity, Clock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { getDashboardPath, hasDashboard } from "../../utils/dashboard";
 
 const exploreLinks = [
   { label: "Find a doctor", to: "/doctors" },
@@ -7,14 +9,6 @@ const exploreLinks = [
   { label: "Compare surgeries", to: "/surgeries" },
   { label: "Book an appointment", to: "/appointments" },
   { label: "Video consultation", to: "/video-consult" },
-];
-
-const accountLinks = [
-  { label: "Patient dashboard", to: "/patient/dashboard" },
-  { label: "Doctor dashboard", to: "/doctor/dashboard" },
-  { label: "My reports", to: "/reports" },
-  { label: "Upload reports", to: "/upload-reports" },
-  { label: "My profile", to: "/profile" },
 ];
 
 const companyLinks = [
@@ -25,18 +19,24 @@ const companyLinks = [
 ];
 
 export default function Footer() {
+  const { user } = useAuth();
+
+  const accountLinks = [
+    ...(hasDashboard(user?.role)
+      ? [{ label: "Dashboard", to: getDashboardPath(user?.role) }]
+      : []),
+    { label: "My reports", to: "/reports" },
+    { label: "Upload reports", to: "/upload-reports" },
+    { label: "My profile", to: "/profile" },
+  ];
+
   return (
     <footer className="bg-navy-950 text-slate-300">
       <div className="border-t border-white/5">
         <div className="cv-container grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700">
-                <Activity className="h-5 w-5 text-white" strokeWidth={2.4} />
-              </span>
-              <span className="font-display text-xl font-extrabold tracking-tight text-white">
-                Cure<span className="text-brand-400">Vista</span>
-              </span>
+            <Link to="/" className="inline-flex items-center">
+              <img src="/curevista-logo.png" alt="CureVista" className="h-11 w-auto object-contain" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-6 text-slate-400">
               Discover trusted hospitals and doctors, compare surgery prices, book appointments and meet your care

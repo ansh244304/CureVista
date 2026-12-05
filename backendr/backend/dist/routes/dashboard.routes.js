@@ -27,6 +27,9 @@ const router = (0, express_1.Router)();
  *         description: Access denied.
  */
 router.get("/dashboard/admin", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN"), dashboard_controllers_1.getAdminDashboard);
+router.get("/dashboard/hospital", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("HOSPITAL_ADMIN"), dashboard_controllers_1.getHospitalDashboard);
+router.get("/dashboard/doctor", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("DOCTOR"), dashboard_controllers_1.getDoctorDashboardSelf);
+router.get("/dashboard/patient", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("PATIENT"), dashboard_controllers_1.getPatientDashboardSelf);
 /**
  * @swagger
  * /dashboard/doctor/{doctorId}:

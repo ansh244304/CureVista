@@ -1,9 +1,11 @@
 import { Router } from "express";
 
 import {
+    assignHospitalAdmin,
     createHospital,
     getAllHospitals,
     getHospitalById,
+    getMyHospital,
     updateHospital,
     deleteHospital,
 } from "../controllers/hospital.controllers";
@@ -62,8 +64,22 @@ router.post(
 router.get(
     "/hospitals",
     authMiddleware,
-    authorize("ADMIN", "DOCTOR", "PATIENT"),
+    authorize("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"),
     getAllHospitals
+);
+
+router.get(
+    "/hospitals/my",
+    authMiddleware,
+    authorize("HOSPITAL_ADMIN"),
+    getMyHospital
+);
+
+router.patch(
+    "/hospitals/:id/admin",
+    authMiddleware,
+    authorize("ADMIN"),
+    assignHospitalAdmin
 );
 
 /**
@@ -93,7 +109,7 @@ router.get(
 router.get(
     "/hospitals/:id",
     authMiddleware,
-    authorize("ADMIN", "DOCTOR", "PATIENT"),
+    authorize("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"),
     getHospitalById
 );
 
@@ -126,7 +142,7 @@ router.get(
 router.put(
     "/hospitals/:id",
     authMiddleware,
-    authorize("ADMIN"),
+    authorize("ADMIN", "HOSPITAL_ADMIN"),
     updateHospital
 );
 

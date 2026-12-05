@@ -25,6 +25,7 @@ const upload_routes_1 = __importDefault(require("./routes/upload.routes"));
 const compare_routes_1 = __importDefault(require("./routes/compare.routes"));
 const profile_routes_1 = __importDefault(require("./routes/profile.routes"));
 const payment_routes_1 = __importDefault(require("./routes/payment.routes"));
+const admin_routes_1 = __importDefault(require("./routes/admin.routes"));
 const app = (0, express_1.default)();
 // ==========================================
 // CORS
@@ -75,6 +76,7 @@ app.use("/api", hospital_routes_1.default);
 app.use("/api", doctor_routes_1.default);
 app.use("/api", appointment_routes_1.default);
 app.use("/api", payment_routes_1.default);
+app.use("/api", admin_routes_1.default);
 app.use("/api", review_routes_1.default);
 app.use("/api", dashboard_routes_1.default);
 app.use("/api", search_routes_1.default);

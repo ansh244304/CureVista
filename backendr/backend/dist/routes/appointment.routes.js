@@ -24,6 +24,11 @@ router.get("/appointments/my", (0, role_middlewares_1.authorize)("PATIENT"), app
 // ==========================================
 router.get("/appointments/doctor", (0, role_middlewares_1.authorize)("DOCTOR"), appointment_controllers_1.getDoctorAppointments);
 // ==========================================
+// HOSPITAL APPOINTMENTS
+// IMPORTANT: MUST BE BEFORE /:id
+// ==========================================
+router.get("/appointments/hospital", (0, role_middlewares_1.authorize)("HOSPITAL_ADMIN"), appointment_controllers_1.getHospitalAppointments);
+// ==========================================
 // ALL APPOINTMENTS
 // ADMIN + DOCTOR
 // ==========================================
@@ -36,6 +41,11 @@ router.get("/appointments/:id", appointment_controllers_1.getAppointmentById);
 // UPDATE
 // ==========================================
 router.put("/appointments/:id", appointment_controllers_1.updateAppointment);
+// ==========================================
+// UPDATE QUEUE
+// DOCTOR
+// ==========================================
+router.patch("/appointments/:id/queue", (0, role_middlewares_1.authorize)("DOCTOR"), appointment_controllers_1.updateAppointmentQueue);
 // ==========================================
 // DELETE
 // ==========================================

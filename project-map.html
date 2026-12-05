@@ -1,0 +1,404 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CureVista — Project Map</title>
+  <style>
+    :root{
+      --bg:#07131f; --bg2:#0c1d2e; --card:#10263a; --card2:#132d44;
+      --line:#2a4f6a; --accent:#35d0a0; --accent2:#4db7ff; --accent3:#ffb86b;
+      --text:#eaf6ff; --muted:#9bb4c8; --danger:#ff7a7a;
+      --glow:0 0 24px rgba(53,208,160,.25);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,#163a57 0%,transparent 60%),radial-gradient(900px 600px at 90% 10%,#123b2f 0%,transparent 55%),linear-gradient(180deg,var(--bg),#06101a 70%);color:var(--text);overflow-x:hidden}
+    a{color:inherit}
+    .wrap{max-width:1380px;margin:0 auto;padding:28px 20px 60px}
+    .hero{position:relative;padding:28px 28px 22px;border:1px solid #1f425c;border-radius:24px;background:linear-gradient(135deg,rgba(19,45,68,.95),rgba(10,28,44,.92));box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;animation:float 10s ease-in-out infinite}
+    .hero:before{width:260px;height:260px;right:-60px;top:-80px;background:radial-gradient(circle at 30% 30%,#66ffd0,rgba(102,255,208,0));}
+    .hero:after{width:220px;height:220px;left:35%;bottom:-120px;background:radial-gradient(circle at 30% 30%,#6bc8ff,rgba(107,200,255,0));animation-delay:-3s}
+    @keyframes float{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(18px) translateX(-10px)}}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(53,208,160,.12);border:1px solid rgba(53,208,160,.35);color:#9ff0d8;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px rgba(53,208,160,.12);animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,208,160,.45)}70%{box-shadow:0 0 0 10px rgba(53,208,160,0)}100%{box-shadow:0 0 0 0 rgba(53,208,160,0)}}
+    h1{margin:14px 0 8px;font-size:44px;line-height:1.05;letter-spacing:-.02em}
+    h1 span{color:var(--accent);text-shadow:0 0 30px rgba(53,208,160,.2)}
+    .sub{max-width:980px;color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+    .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:22px;align-items:stretch}
+    .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .stat{background:rgba(255,255,255,.03);border:1px solid #22455f;border-radius:16px;padding:14px 14px 12px;min-width:0}
+    .stat .n{font-size:24px;font-weight:700;color:#fff}
+    .stat .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+    .pulse-card{background:linear-gradient(180deg,rgba(77,183,255,.10),rgba(53,208,160,.06));border:1px solid #2a5674;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+    .pulse-card h3{margin:0 0 10px;font-size:14px;color:#cfe9fb}
+    .flowline{height:10px;background:#12314a;border-radius:999px;overflow:hidden;position:relative;border:1px solid #234a67}
+    .flowline i{display:block;height:100%;width:35%;border-radius:999px;background:linear-gradient(90deg,transparent,#4db7ff,#35d0a0,transparent);animation:slide 2.4s linear infinite}
+    .flowline.alt i{animation-duration:3s;background:linear-gradient(90deg,transparent,#ffb86b,#4db7ff,transparent)}
+    @keyframes slide{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+    .mini{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:8px 0 12px}
+    .section{margin-top:26px}
+    .section h2{font-size:22px;margin:0 0 6px}
+    .section p.lead{margin:0 0 16px;color:var(--muted);line-height:1.65}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .panel{background:linear-gradient(180deg,rgba(16,38,58,.96),rgba(12,29,46,.96));border:1px solid #20435f;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+    .panel h3{margin:0 0 12px;font-size:16px;color:#ddf2ff}
+    /* Architecture diagram */
+    .arch{position:relative;min-height:470px;padding:10px;border-radius:16px;background:radial-gradient(circle at 50% 40%, rgba(77,183,255,.08), transparent 55%)}
+    .node{position:absolute;background:linear-gradient(180deg,var(--card2),#10273d);border:1px solid #2e5a78;border-radius:16px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+    .node:hover{transform:translateY(-4px);border-color:#4db7ff;box-shadow:0 14px 30px rgba(0,0,0,.32),0 0 0 1px rgba(77,183,255,.25)}
+    .node .t{font-weight:700;font-size:14px;margin-bottom:4px}
+    .node .d{font-size:11px;color:var(--muted);line-height:1.45}
+    .node.front{left:20px;top:150px;width:240px;border-color:#3c8f74}
+    .node.back{left:420px;top:145px;width:270px;border-color:#4f8fbe}
+    .node.db{left:860px;top:70px;width:210px;border-color:#7ab8ff}
+    .node.ext{left:860px;top:280px;width:240px;border-color:#d9a86a}
+    .node.user{left:20px;top:20px;width:240px;border-color:#67d6b0}
+    .tag{display:inline-block;margin-top:8px;margin-right:6px;padding:3px 8px;border-radius:999px;font-size:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#cfe1ee}
+    svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .link{fill:none;stroke:#3d6f93;stroke-width:2.2;stroke-dasharray:8 8;animation:dash 18s linear infinite;opacity:.9}
+    .link.active{stroke:#54d9ad;stroke-width:2.6;opacity:1}
+    @keyframes dash{to{stroke-dashoffset:-500}}
+    .packet{filter:drop-shadow(0 0 6px rgba(77,183,255,.9))}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .legend span{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+    .sw{width:12px;height:12px;border-radius:3px}
+    /* Role map */
+    .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .role{background:rgba(255,255,255,.03);border:1px solid #274a65;border-radius:16px;padding:14px;position:relative;overflow:hidden}
+    .role:before{content:"";position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(77,183,255,.35), transparent 65%)}
+    .role .icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;margin-bottom:10px;color:#062033}
+    .r-p .icon{background:#7ce7c5}.r-d .icon{background:#8bd1ff}.r-h .icon{background:#ffd08a}.r-a .icon{background:#ffadad}
+    .role h4{margin:0 0 6px;font-size:15px}
+    .role ul{margin:0;padding-left:16px;color:var(--muted);font-size:12px;line-height:1.7}
+    .center-hub{margin:14px auto 0;max-width:520px;text-align:center;padding:12px 16px;border:1px dashed #3a6a8b;border-radius:14px;color:#cfe6f7;background:rgba(77,183,255,.05)}
+    .center-hub b{color:var(--accent)}
+    /* Modules */
+    .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .mod{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid #25465f;min-height:128px}
+    .mod h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .mod p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+    .pill{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid #355f7a;color:#bfe0f5;white-space:nowrap}
+    .mod .api{margin-top:10px;font-size:10px;color:#8fdcc4;line-height:1.6;word-break:break-word}
+    /* Flow */
+    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+    .step{background:rgba(255,255,255,.03);border:1px solid #2a4f6a;border-radius:14px;padding:12px;position:relative}
+    .step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(53,208,160,.16);color:#9ff0d8;font-size:12px;font-weight:700;margin-bottom:8px;border:1px solid rgba(53,208,160,.35)}
+    .step h4{margin:0 0 5px;font-size:13px}
+    .step p{margin:0;font-size:11px;color:var(--muted);line-height:1.55}
+    .step:not(:last-child):after{content:"→";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:#5ea6cf;font-size:20px;font-weight:700;z-index:2;text-shadow:0 0 10px rgba(77,183,255,.3)}
+    /* stack */
+    .stack{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{padding:9px 12px;border-radius:12px;background:#112a3f;border:1px solid #2a5470;font-size:12px;color:#d9edf9}
+    .chip b{color:#9eeed8}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .tree{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.8;color:#cfe2f1;background:#0a1a28;border:1px solid #203f59;border-radius:14px;padding:14px;overflow:auto}
+    .tree .k{color:#8bd1ff}.tree .f{color:#9ff0d8}.tree .m{color:#ffd79a}
+    .footer{margin-top:22px;color:#86a3b8;font-size:12px;text-align:center}
+    @media (max-width:1100px){.hero-grid,.grid-2,.cols{grid-template-columns:1fr}.arch{min-height:640px}.node.db{left:420px;top:340px}.node.ext{left:20px;top:340px}.flow{grid-template-columns:1fr 1fr}.step:not(:last-child):after{display:none}}
+    @media (max-width:700px){h1{font-size:34px}.stat-row,.roles,.modules,.flow{grid-template-columns:1fr}.node{position:static;width:auto !important;margin:10px 0}.arch{min-height:auto;padding:6px}.links{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="badge"><span class="dot"></span> CureVista Project Map</div>
+      <h1>CureVista <span>Healthcare Platform</span></h1>
+      <p class="sub">
+        A full-stack healthcare platform connecting <b>patients</b>, <b>doctors</b>, <b>hospitals</b>, and <b>admins</b>.
+        It supports discovery, appointments, video consultation, surgery comparison, medical reports, reviews, payments, and role-based dashboards —
+        all in one coordinated system.
+      </p>
+
+      <div class="hero-grid">
+        <div class="stat-row">
+          <div class="stat"><div class="n">4</div><div class="l">User roles<br/>Patient / Doctor / Hospital / Admin</div></div>
+          <div class="stat"><div class="n">17+</div><div class="l">Backend modules<br/>routes & controllers</div></div>
+          <div class="stat"><div class="n">20+</div><div class="l">Frontend pages<br/>end-to-end flows</div></div>
+          <div class="stat"><div class="n">1</div><div class="l">Unified platform<br/>care journey</div></div>
+        </div>
+        <div class="pulse-card">
+          <h3>Live System Flow (animated)</h3>
+          <div class="mini"><span>User action</span><span>API + DB + Services</span></div>
+          <div class="flowline"><i></i></div>
+          <div class="mini" style="margin-top:14px"><span>Real-time / external services</span><span>Response</span></div>
+          <div class="flowline alt"><i></i></div>
+          <p style="margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.6">Frontend (React) talks to Express APIs, Prisma/Postgres stores data, and integrations handle auth, media, mail, payments, and realtime communication.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section grid-2">
+      <div class="panel">
+        <h3>System Architecture (how parts connect)</h3>
+        <div class="arch">
+          <svg class="links" viewBox="0 0 1200 470" preserveAspectRatio="none">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="#6fb6df" />
+              </marker>
+            </defs>
+            <!-- user to frontend -->
+            <path class="link active" d="M 260 90 C 300 110, 300 140, 260 170" marker-end="url(#arrow)"/>
+            <!-- frontend to backend -->
+            <path class="link active" d="M 260 210 C 320 210, 360 210, 420 210" marker-end="url(#arrow)"/>
+            <!-- backend to db -->
+            <path class="link" d="M 690 190 C 760 150, 800 130, 860 120" marker-end="url(#arrow)"/>
+            <!-- backend to external -->
+            <path class="link" d="M 690 250 C 760 290, 800 320, 860 340" marker-end="url(#arrow)"/>
+            <!-- backend back to frontend -->
+            <path class="link" d="M 420 250 C 360 270, 320 280, 260 260" marker-end="url(#arrow)"/>
+
+            <!-- animated packets -->
+            <circle class="packet" r="4" fill="#7ee8c8">
+              <animateMotion dur="2.8s" repeatCount="indefinite" path="M 260 210 C 320 210, 360 210, 420 210" />
+            </circle>
+            <circle class="packet" r="4" fill="#6bc8ff">
+              <animateMotion dur="3.2s" repeatCount="indefinite" path="M 690 190 C 760 150, 800 130, 860 120" />
+            </circle>
+            <circle class="packet" r="3.5" fill="#ffcc8a">
+              <animateMotion dur="3.6s" repeatCount="indefinite" path="M 690 250 C 760 290, 800 320, 860 340" />
+            </circle>
+            <circle class="packet" r="3.5" fill="#7ee8c8">
+              <animateMotion dur="3.2s" repeatCount="indefinite" path="M 420 250 C 360 270, 320 280, 260 260" />
+            </circle>
+          </svg>
+
+          <div class="node user">
+            <div class="t">Users (4 Roles)</div>
+            <div class="d">Patient, Doctor, Hospital Admin, Platform Admin use the web app.</div>
+            <span class="tag">Browser</span><span class="tag">Role-based access</span>
+          </div>
+
+          <div class="node front">
+            <div class="t">Frontend — React + Vite</div>
+            <div class="d">Pages, dashboards, forms, booking flow, reports UI. Talks to API via Axios.</div>
+            <span class="tag">React 19</span><span class="tag">TypeScript</span><span class="tag">Tailwind</span><span class="tag">Router</span>
+          </div>
+
+          <div class="node back">
+            <div class="t">Backend — Express API</div>
+            <div class="d">Auth, business logic, validation, role checks, file handling, and REST endpoints under <code>/api</code>.</div>
+            <span class="tag">Node/Express</span><span class="tag">Prisma</span><span class="tag">Zod/Validators</span><span class="tag">Swagger</span>
+          </div>
+
+          <div class="node db">
+            <div class="t">Database — PostgreSQL</div>
+            <div class="d">Persistent data: users, doctors, hospitals, appointments, reviews, reports, surgeries, payments.</div>
+            <span class="tag">Prisma ORM</span><span class="tag">Relational</span>
+          </div>
+
+          <div class="node ext">
+            <div class="t">Integrations / Services</div>
+            <div class="d">External capabilities plugged into core flows.</div>
+            <span class="tag">Better Auth</span><span class="tag">Cloudinary</span><span class="tag">Razorpay</span>
+            <span class="tag">Nodemailer</span><span class="tag">Socket.IO</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:#54d9ad"></i>primary request flow</span>
+          <span><i class="sw" style="background:#3d6f93"></i>data/service connection</span>
+          <span><i class="sw" style="background:#6bc8ff"></i>animated data packets</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Role Map (who does what)</h3>
+        <div class="roles">
+          <div class="role r-p">
+            <div class="icon">P</div>
+            <h4>Patient</h4>
+            <ul>
+              <li>Find doctors/hospitals</li>
+              <li>Book appointments</li>
+              <li>Video consult</li>
+              <li>Upload/view reports</li>
+              <li>Compare surgeries</li>
+            </ul>
+          </div>
+          <div class="role r-d">
+            <div class="icon">D</div>
+            <h4>Doctor</h4>
+            <ul>
+              <li>Manage profile</li>
+              <li>View appointments</li>
+              <li>Conduct video sessions</li>
+              <li>Review patient context</li>
+              <li>Track dashboard stats</li>
+            </ul>
+          </div>
+          <div class="role r-h">
+            <div class="icon">H</div>
+            <h4>Hospital Admin</h4>
+            <ul>
+              <li>Manage hospital profile</li>
+              <li>Manage doctors/services</li>
+              <li>Handle appointments</li>
+              <li>Showcase facilities</li>
+              <li>Hospital dashboard</li>
+            </ul>
+          </div>
+          <div class="role r-a">
+            <div class="icon">A</div>
+            <h4>Platform Admin</h4>
+            <ul>
+              <li>Oversee platform</li>
+              <li>Manage users/entities</li>
+              <li>Monitor operations</li>
+              <li>Moderate/verify</li>
+              <li>Admin dashboard</li>
+            </ul>
+          </div>
+        </div>
+        <div class="center-hub">All roles connect through a single <b>CureVista</b> web platform with secure, role-based access.</div>
+
+        <div style="margin-top:16px">
+          <h3 style="margin:0 0 10px;font-size:15px;color:#ddf2ff">Core User Journey</h3>
+          <div class="flow">
+            <div class="step"><div class="n">1</div><h4>Discover</h4><p>Search hospitals, doctors, surgeries.</p></div>
+            <div class="step"><div class="n">2</div><h4>Choose</h4><p>Compare options, read details & reviews.</p></div>
+            <div class="step"><div class="n">3</div><h4>Book</h4><p>Schedule appointment / service.</p></div>
+            <div class="step"><div class="n">4</div><h4>Consult</h4><p>Visit or join video session; manage reports.</p></div>
+            <div class="step"><div class="n">5</div><h4>Follow-up</h4><p>Payments, reviews, dashboard tracking.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section panel">
+      <h2>Feature Modules (what CureVista includes)</h2>
+      <p class="lead">Each module spans frontend pages/components + backend routes/controllers + database models. Together they form the full care workflow.</p>
+      <div class="modules">
+        <div class="mod">
+          <h4>Authentication & Profiles <span class="pill">core</span></h4>
+          <p>Signup/login, password reset, protected routes, and role-aware profiles.</p>
+          <div class="api">FE: /login, /signup, /profile • BE: /api/auth/*, /api/profile</div>
+        </div>
+        <div class="mod">
+          <h4>Doctor Discovery <span class="pill">search</span></h4>
+          <p>Browse doctors, view details, specialties, and availability context.</p>
+          <div class="api">FE: /doctors, /doctors/:id • BE: /api/doctors, /api/search</div>
+        </div>
+        <div class="mod">
+          <h4>Hospital Discovery <span class="pill">search</span></h4>
+          <p>Hospital listings, details, facilities, contact/map and associated doctors.</p>
+          <div class="api">FE: /hospitals, /hospitals/:id • BE: /api/hospitals</div>
+        </div>
+        <div class="mod">
+          <h4>Appointments <span class="pill">booking</span></h4>
+          <p>Book and manage appointments with role-based access and status tracking.</p>
+          <div class="api">FE: /appointments, /appointments/:doctorId • BE: /api/appointments</div>
+        </div>
+        <div class="mod">
+          <h4>Video Consultation <span class="pill">real-time</span></h4>
+          <p>Dedicated video session flow for remote consultation.</p>
+          <div class="api">FE: /video-consult, /appointments/:id/video • BE: /api/video-session</div>
+        </div>
+        <div class="mod">
+          <h4>Surgery & Comparison <span class="pill">decision</span></h4>
+          <p>Explore surgeries and compare options to make informed choices.</p>
+          <div class="api">FE: /surgeries, /surgeries/:id/compare • BE: /api/surgeries, /api/surgeries/compare</div>
+        </div>
+        <div class="mod">
+          <h4>Medical Reports <span class="pill">records</span></h4>
+          <p>Upload and view reports securely for care continuity.</p>
+          <div class="api">FE: /reports, /upload-reports • BE: /api/reports, /api/upload</div>
+        </div>
+        <div class="mod">
+          <h4>Reviews & Feedback <span class="pill">trust</span></h4>
+          <p>Patient feedback for doctors/hospitals to improve transparency.</p>
+          <div class="api">FE: doctor/hospital pages • BE: /api/reviews</div>
+        </div>
+        <div class="mod">
+          <h4>Payments <span class="pill">transaction</span></h4>
+          <p>Payment integration for paid services/bookings.</p>
+          <div class="api">BE: /api/payments • Integration: Razorpay</div>
+        </div>
+        <div class="mod">
+          <h4>Dashboards <span class="pill">insights</span></h4>
+          <p>Separate dashboards for patient, doctor, hospital admin, and platform admin.</p>
+          <div class="api">FE: /patient|doctor|hospital|admin/dashboard • BE: /api/dashboard, /api/admin</div>
+        </div>
+        <div class="mod">
+          <h4>Notifications / OTP / Mail <span class="pill">support</span></h4>
+          <p>OTP and email flows for verification and communication.</p>
+          <div class="api">BE: /api/otp, mail config • Integration: Nodemailer</div>
+        </div>
+        <div class="mod">
+          <h4>Platform Ops & Docs <span class="pill">ops</span></h4>
+          <p>API documentation and structured backend modules for maintainability.</p>
+          <div class="api">BE: /api-docs (Swagger) • modular routes/controllers</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cols">
+      <div class="panel">
+        <h3>Tech Stack (at a glance)</h3>
+        <div class="stack">
+          <div class="chip"><b>Frontend:</b> React 19 + TypeScript</div>
+          <div class="chip"><b>Build:</b> Vite</div>
+          <div class="chip"><b>Styling:</b> Tailwind CSS</div>
+          <div class="chip"><b>Routing:</b> React Router</div>
+          <div class="chip"><b>HTTP:</b> Axios</div>
+          <div class="chip"><b>Charts/UI:</b> Recharts, Lucide, Motion</div>
+          <div class="chip"><b>Backend:</b> Node.js + Express</div>
+          <div class="chip"><b>ORM:</b> Prisma</div>
+          <div class="chip"><b>DB:</b> PostgreSQL</div>
+          <div class="chip"><b>Auth:</b> Better Auth</div>
+          <div class="chip"><b>Realtime:</b> Socket.IO</div>
+          <div class="chip"><b>Media:</b> Cloudinary + Multer</div>
+          <div class="chip"><b>Payments:</b> Razorpay</div>
+          <div class="chip"><b>Email:</b> Nodemailer</div>
+          <div class="chip"><b>API Docs:</b> Swagger</div>
+        </div>
+        <p style="margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.7">
+          <b style="color:#dff3ff">Design idea:</b> a single React client consumes a modular Express API. Business entities live in Postgres (via Prisma),
+          while specialized integrations handle identity, files, payments, mail, and real-time sessions.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3>Project Structure (actual workspace)</h3>
+        <div class="tree">
+<span class="k">Curevista/</span>
+├── <span class="f">frontend/</span>  <span class="m">(React + Vite client)</span>
+│   ├── src/
+│   │   ├── pages/        <span class="m">Home, Auth, Doctors, Hospitals, Surgeries, Appointments, Reports, Dashboards</span>
+│   │   ├── components/   <span class="m">layout, UI, hospital/doctor cards</span>
+│   │   ├── api/          <span class="m">axios client + per-feature API modules</span>
+│   │   ├── routes/       <span class="m">AppRoutes + ProtectedRoute</span>
+│   │   ├── context/      <span class="m">AuthContext</span>
+│   │   └── hooks/utils/types
+│   └── package.json
+└── <span class="f">backendr/backend/</span>  <span class="m">(Express + Prisma API)</span>
+    ├── src/
+    │   ├── routes/       <span class="m">auth, doctors, hospitals, appointments, reports, payments, etc.</span>
+    │   ├── controllers/  <span class="m">business logic per module</span>
+    │   ├── middlewares/  <span class="m">auth, roles, upload, errors</span>
+    │   ├── config/       <span class="m">prisma, swagger, mail, cloudinary</span>
+    │   ├── schemas/      <span class="m">validation</span>
+    │   └── app.ts / server.ts
+    └── prisma/schema.prisma
+        </div>
+      </div>
+    </section>
+
+    <section class="section panel">
+      <h3>End-to-End Request Example (animated concept)</h3>
+      <p class="lead" style="margin-bottom:10px">Example: a patient books an appointment.</p>
+      <div class="flow" style="grid-template-columns:repeat(6,1fr)">
+        <div class="step"><div class="n">1</div><h4>UI Action</h4><p>Patient selects doctor & slot on Book Appointment page.</p></div>
+        <div class="step"><div class="n">2</div><h4>API Call</h4><p>Axios sends request to <code>/api/appointments</code>.</p></div>
+        <div class="step"><div class="n">3</div><h4>Auth/Role</h4><p>Middleware verifies user & permissions.</p></div>
+        <div class="step"><div class="n">4</div><h4>DB Write</h4><p>Prisma saves appointment in PostgreSQL.</p></div>
+        <div class="step"><div class="n">5</div><h4>Side Effects</h4><p>Optional mail/payment/notification hooks.</p></div>
+        <div class="step"><div class="n">6</div><h4>UI Update</h4><p>Dashboard shows the new appointment status.</p></div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Generated for the CureVista workspace • open <b>project-map.html</b> in a browser to view the animated map.
+    </div>
+  </div>
+</body>
+</html>

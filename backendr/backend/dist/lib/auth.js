@@ -9,6 +9,16 @@ exports.auth = (0, better_auth_1.betterAuth)({
     database: (0, prisma_1.prismaAdapter)(Prisma_1.prisma, {
         provider: "postgresql",
     }),
+    user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                required: false,
+                defaultValue: "PATIENT",
+                input: false,
+            },
+        },
+    },
     emailAndPassword: {
         enabled: true,
         requireEmailVerification: false,

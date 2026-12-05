@@ -44,7 +44,7 @@ router.post("/doctors", auth_middlewares_1.authMiddleware, (0, role_middlewares_
  *       403:
  *         description: Access denied.
  */
-router.get("/doctors", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT"), doctor_controllers_1.getAllDoctors);
+router.get("/doctors", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"), doctor_controllers_1.getAllDoctors);
 /**
  * @swagger
  * /doctors/{id}:
@@ -69,7 +69,7 @@ router.get("/doctors", auth_middlewares_1.authMiddleware, (0, role_middlewares_1
  *       404:
  *         description: Doctor not found.
  */
-router.get("/doctors/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT"), doctor_controllers_1.getDoctorById);
+router.get("/doctors/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"), doctor_controllers_1.getDoctorById);
 /**
  * @swagger
  * /doctors/{id}:

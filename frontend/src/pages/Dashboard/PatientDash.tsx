@@ -16,6 +16,8 @@ import {
   Stethoscope,
   MapPin,
   RefreshCw,
+  Scissors,
+  Building2,
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
@@ -23,6 +25,11 @@ import { useNavigate } from "react-router-dom";
 import {
   getMyAppointments,
 } from "../../api/appointmentApi";
+
+import {
+  getMySurgeryBookings,
+  type SurgeryBooking,
+} from "../../api/surgeryBookingApi";
 
 import { Button, LinkButton } from "../../components/ui/Button";
 import { PageHeader } from "../../components/ui/SectionHeading";
@@ -83,6 +90,11 @@ export default function PatientDashboardPage() {
     appointments,
     setAppointments,
   ] = useState<Appointment[]>([]);
+
+  const [
+    surgeryBookings,
+    setSurgeryBookings,
+  ] = useState<SurgeryBooking[]>([]);
 
   const [
     loading,
@@ -162,6 +174,22 @@ export default function PatientDashboardPage() {
 
 
   // ========================================
+  // LOAD SURGERY BOOKINGS
+  // ========================================
+
+  const loadSurgeryBookings = async () => {
+    try {
+      const response = (await getMySurgeryBookings()) as {
+        bookings?: SurgeryBooking[];
+      };
+      setSurgeryBookings(response.bookings || []);
+    } catch (err: unknown) {
+      console.error("Surgery bookings error:", err);
+    }
+  };
+
+
+  // ========================================
   // INITIAL LOAD
   // ========================================
 
@@ -169,6 +197,8 @@ export default function PatientDashboardPage() {
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadAppointments();
+
+    void loadSurgeryBookings();
 
   }, []);
 
@@ -236,6 +266,19 @@ export default function PatientDashboardPage() {
     );
 
 
+  // ========================================
+  // CONFIRMED SURGERY BOOKINGS
+  // ========================================
+
+  const visibleSurgeryBookings =
+    surgeryBookings.filter(
+      (booking) =>
+        booking.status === "CONFIRMED" ||
+        booking.status === "CANCELLED" ||
+        booking.status === "COMPLETED"
+    );
+
+
 
   // ========================================
   // LOADING
@@ -289,9 +332,10 @@ export default function PatientDashboardPage() {
         <Button
           type="button"
           variant="outline"
-          onClick={() =>
-            void loadAppointments(false)
-          }
+          onClick={() => {
+            void loadAppointments(false);
+            void loadSurgeryBookings();
+          }}
           disabled={refreshing}
         >
 
@@ -765,6 +809,187 @@ export default function PatientDashboardPage() {
                   );
 
                 })}
+
+            </div>
+
+          )}
+
+        </section>
+
+
+
+        {/* ================================= */}
+        {/* SURGERY BOOKINGS */}
+        {/* ================================= */}
+
+        <section className="cv-card mt-10 overflow-hidden p-0">
+
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+
+            <div>
+
+              <p className="cv-eyebrow">
+                Surgeries
+              </p>
+
+              <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900">
+                Surgery Bookings
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Confirmed surgery bookings and their scheduled date and time.
+              </p>
+
+            </div>
+
+            <LinkButton
+              to="/surgeries"
+              variant="outline"
+              size="sm"
+            >
+
+              Book Surgery
+
+              <ArrowRight className="h-4 w-4" />
+
+            </LinkButton>
+
+          </div>
+
+          {visibleSurgeryBookings.length === 0 ? (
+
+            <div className="p-12 text-center">
+
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+
+                <Scissors className="h-7 w-7" />
+
+              </div>
+
+              <h3 className="mt-4 font-semibold text-slate-800">
+                No surgery bookings yet
+              </h3>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Compare hospital prices and book a surgery.
+              </p>
+
+              <LinkButton to="/surgeries" className="mt-5">
+                Explore Surgeries
+              </LinkButton>
+
+            </div>
+
+          ) : (
+
+            <div className="divide-y divide-slate-100">
+
+              {visibleSurgeryBookings.map((booking) => {
+
+                const date = new Date(booking.date);
+
+                return (
+
+                  <div
+                    key={booking.id}
+                    className="p-6 transition hover:bg-slate-50"
+                  >
+
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+
+                      <div className="flex items-center gap-4">
+
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+
+                          <Scissors className="h-6 w-6" />
+
+                        </div>
+
+                        <div>
+
+                          <h3 className="font-semibold text-slate-900">
+                            {booking.surgery?.name || "Surgery"}
+                          </h3>
+
+                          <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
+
+                            <Building2 className="h-3.5 w-3.5" />
+
+                            {booking.hospital?.name || "Hospital"}
+
+                            {booking.hospital?.city
+                              ? `, ${booking.hospital.city}`
+                              : ""}
+
+                          </p>
+
+                          {booking.notes && (
+                            <p className="mt-1 max-w-md text-xs text-slate-400">
+                              Notes: {booking.notes}
+                            </p>
+                          )}
+
+                        </div>
+
+                      </div>
+
+                      <div className="flex items-center gap-3">
+
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50 text-navy-700">
+
+                          <CalendarDays className="h-5 w-5" />
+
+                        </div>
+
+                        <div>
+
+                          <p className="text-sm font-semibold text-slate-800">
+
+                            {date.toLocaleDateString("en-IN", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+
+                          </p>
+
+                          <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+
+                            <Clock className="h-3.5 w-3.5" />
+
+                            {date.toLocaleTimeString("en-IN", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                      <div>
+
+                        <p className="text-xs text-slate-400">
+                          Surgery Cost
+                        </p>
+
+                        <p className="mt-1 font-semibold text-slate-800">
+                          ₹{booking.amount}
+                        </p>
+
+                      </div>
+
+                      <StatusBadge status={booking.status} />
+
+                    </div>
+
+                  </div>
+
+                );
+
+              })}
 
             </div>
 

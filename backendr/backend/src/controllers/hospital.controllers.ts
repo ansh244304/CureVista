@@ -1,4 +1,6 @@
-import { Request, Response, NextFunction } from "express";
+﻿import { Request, Response, NextFunction } from "express";
+import { AuthRequest } from "../middlewares/auth.middlewares";
+import { prisma } from "../config/Prisma";
 
 import {
     createHospitalSchema,
@@ -6,9 +8,11 @@ import {
 } from "../schemas/hospital.schema";
 
 import {
+    assignHospitalAdminService,
     createHospitalService,
     getAllHospitalsService,
     getHospitalByIdService,
+    getMyHospitalService,
     updateHospitalService,
     deleteHospitalService,
 } from "../services/hospital.services";
@@ -53,6 +57,70 @@ export const getAllHospitals = async (
     }
 };
 
+export const getMyHospital = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const hospital = await getMyHospitalService(req.user!.id);
+
+        return res.status(200).json({
+            success: true,
+            hospital,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const assignHospitalAdmin = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const { id } = req.params;
+        const body = req.body as {
+            adminUserId?: unknown;
+            userId?: unknown;
+            replace?: unknown;
+        };
+
+        const adminUserId =
+            typeof body.adminUserId === "string"
+                ? body.adminUserId
+                : typeof body.userId === "string"
+                    ? body.userId
+                    : undefined;
+
+        if (!adminUserId) {
+            throw new AppError("adminUserId is required", 400);
+        }
+
+        if (
+            body.replace !== undefined &&
+            typeof body.replace !== "boolean"
+        ) {
+            throw new AppError("replace must be a boolean", 400);
+        }
+
+        const hospital = await assignHospitalAdminService(
+            id,
+            adminUserId,
+            { replace: body.replace === true }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Hospital administrator assigned successfully",
+            hospital,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const getHospitalById = async (
     req: Request,
     res: Response,
@@ -77,12 +145,30 @@ export const getHospitalById = async (
 };
 
 export const updateHospital = async (
-    req: Request,
+    req: AuthRequest,
     res: Response,
     next: NextFunction
 ) => {
     try {
         const { id } = req.params;
+
+        // Hospital admins may only update their own hospital.
+        if (req.user?.role === "HOSPITAL_ADMIN") {
+            const ownedHospital = await prisma.hospital.findFirst({
+                where: {
+                    id,
+                    adminId: req.user.id,
+                },
+                select: { id: true },
+            });
+
+            if (!ownedHospital) {
+                throw new AppError(
+                    "You can only update your own hospital",
+                    403
+                );
+            }
+        }
 
         const data = updateHospitalSchema.parse(req.body);
 

@@ -1,9 +1,10 @@
 "use strict";
 // src/services/appointment.services.ts
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteAppointmentService = exports.updateAppointmentService = exports.getDoctorAppointmentsService = exports.getMyAppointmentsService = exports.getAppointmentByIdService = exports.getAllAppointmentsService = exports.createAppointmentService = void 0;
+exports.deleteAppointmentService = exports.updateAppointmentService = exports.updateAppointmentQueueService = exports.getHospitalAppointmentsService = exports.getDoctorAppointmentsService = exports.getMyAppointmentsService = exports.getAppointmentByIdService = exports.getAllAppointmentsService = exports.createAppointmentService = void 0;
 const Prisma_1 = require("../config/Prisma");
 const email_services_1 = require("./email.services");
+const AppError_1 = require("../utils/AppError");
 // ==========================================
 // CREATE APPOINTMENT
 // ==========================================
@@ -234,6 +235,89 @@ const getDoctorAppointmentsService = async (userId) => {
     });
 };
 exports.getDoctorAppointmentsService = getDoctorAppointmentsService;
+// ==========================================
+// GET HOSPITAL APPOINTMENTS
+// ==========================================
+const getHospitalAppointmentsService = async (hospitalId) => {
+    return await Prisma_1.prisma.appointment.findMany({
+        where: {
+            doctor: {
+                hospitalId,
+            },
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                },
+            },
+            doctor: {
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                },
+            },
+            videoSession: true,
+        },
+        orderBy: {
+            date: "asc",
+        },
+    });
+};
+exports.getHospitalAppointmentsService = getHospitalAppointmentsService;
+// ==========================================
+// UPDATE APPOINTMENT QUEUE
+// ==========================================
+const updateAppointmentQueueService = async (id, userId, data) => {
+    const appointment = await Prisma_1.prisma.appointment.findUnique({
+        where: { id },
+        include: {
+            doctor: {
+                select: { userId: true },
+            },
+        },
+    });
+    if (!appointment) {
+        throw new AppError_1.AppError("Appointment not found", 404);
+    }
+    if (appointment.doctor.userId !== userId) {
+        throw new AppError_1.AppError("You can only update your own appointments", 403);
+    }
+    return await Prisma_1.prisma.appointment.update({
+        where: { id },
+        data,
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                },
+            },
+            doctor: {
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                },
+            },
+        },
+    });
+};
+exports.updateAppointmentQueueService = updateAppointmentQueueService;
 // ==========================================
 // UPDATE APPOINTMENT
 // ==========================================

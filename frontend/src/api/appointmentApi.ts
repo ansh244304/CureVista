@@ -80,3 +80,16 @@ export const getDoctorAppointments = async () => {
 
   return response.data;
 };
+
+
+// ==========================================
+// HOSPITAL APPOINTMENTS
+// ==========================================
+
+export const getHospitalAppointments = async () => {
+  const response = await api.get(
+    "/appointments/hospital"
+  );
+
+  return response.data;
+};

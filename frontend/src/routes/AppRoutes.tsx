@@ -16,6 +16,8 @@ import AboutPage from "../pages/AboutPage";
 import ContactPage from "../pages/ContactPage";
 import ProfilePage from "../pages/Profile/ProfilePage";
 import DoctorDashboardPage from "../pages/Dashboard/doctordash";
+import HospitalDashboardPage from "../pages/Dashboard/HospitalDash";
+import AdminDashboardPage from "../pages/Dashboard/AdminDash";
 import HospitalListPage from "../pages/Hospitals/HospitalListPage";
 import HospitalDetailsPage from "../pages/Hospitals/HospitalDetailsPage";
 import UploadReportsPage from "../pages/Report/UploadReportPage";
@@ -28,17 +30,21 @@ import SurgeryComparisonPage from "../pages/Surgeries/SurgeryComparisonPage";
 import BookAppointmentPage from "../pages/Appointments/BookAppointmentPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import { useAuth } from "../context/AuthContext";
-import { Activity } from "lucide-react";
+import { getDashboardPath, normalizeRole } from "../utils/dashboard";
 
-function ProtectedRoute({ children }: { children: ReactNode; role?: "doctor" | "patient" }) {
-  const { loading, isAuthenticated } = useAuth();
+function ProtectedRoute({
+  children,
+  roles,
+}: {
+  children: ReactNode;
+  roles?: string[];
+}) {
+  const { loading, isAuthenticated, user } = useAuth();
 
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
-        <span className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700">
-          <Activity className="h-6 w-6 text-white" />
-        </span>
+        <img src="/curevista-logo.png" alt="CureVista" className="h-14 w-auto animate-pulse object-contain" />
         <p className="text-sm font-medium text-slate-500">Loading your account…</p>
       </div>
     );
@@ -46,6 +52,10 @@ function ProtectedRoute({ children }: { children: ReactNode; role?: "doctor" | "
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (roles && roles.length > 0 && !roles.includes(normalizeRole(user?.role))) {
+    return <Navigate to={getDashboardPath(user?.role)} replace />;
   }
 
   return <>{children}</>;
@@ -130,7 +140,7 @@ export default function AppRoutes() {
         <Route
           path="/patient/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute roles={["PATIENT"]}>
               <PatientDashboardPage />
             </ProtectedRoute>
           }
@@ -138,8 +148,24 @@ export default function AppRoutes() {
         <Route
           path="/doctor/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute roles={["DOCTOR"]}>
               <DoctorDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hospital/dashboard"
+          element={
+            <ProtectedRoute roles={["HOSPITAL_ADMIN"]}>
+              <HospitalDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute roles={["ADMIN"]}>
+              <AdminDashboardPage />
             </ProtectedRoute>
           }
         />

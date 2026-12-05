@@ -22,6 +22,7 @@ import uploadRoutes from "./routes/upload.routes";
 import compareRoutes from "./routes/compare.routes";
 import profileRoutes from "./routes/profile.routes";
 import paymentRoutes from "./routes/payment.routes";
+import adminRoutes from "./routes/admin.routes";
 
 const app = express();
 
@@ -123,6 +124,11 @@ app.use(
   appointmentRoutes
 );
 app.use("/api", paymentRoutes);
+
+app.use(
+  "/api",
+  adminRoutes
+);
 
 app.use(
   "/api",

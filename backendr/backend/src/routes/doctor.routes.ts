@@ -62,7 +62,7 @@ router.post(
 router.get(
     "/doctors",
     authMiddleware,
-    authorize("ADMIN", "DOCTOR", "PATIENT"),
+    authorize("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"),
     getAllDoctors
 );
 
@@ -93,7 +93,7 @@ router.get(
 router.get(
     "/doctors/:id",
     authMiddleware,
-    authorize("ADMIN", "DOCTOR", "PATIENT"),
+    authorize("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"),
     getDoctorById
 );
 

@@ -8,6 +8,8 @@ import {
   updateAppointment,
   deleteAppointment,
   getDoctorAppointments,
+  getHospitalAppointments,
+  updateAppointmentQueue,
 } from "../controllers/appointment.controllers";
 
 import { authMiddleware } from "../middlewares/auth.middlewares";
@@ -58,6 +60,18 @@ router.get(
 
 
 // ==========================================
+// HOSPITAL APPOINTMENTS
+// IMPORTANT: MUST BE BEFORE /:id
+// ==========================================
+
+router.get(
+  "/appointments/hospital",
+  authorize("HOSPITAL_ADMIN"),
+  getHospitalAppointments
+);
+
+
+// ==========================================
 // ALL APPOINTMENTS
 // ADMIN + DOCTOR
 // ==========================================
@@ -86,6 +100,18 @@ router.get(
 router.put(
   "/appointments/:id",
   updateAppointment
+);
+
+
+// ==========================================
+// UPDATE QUEUE
+// DOCTOR
+// ==========================================
+
+router.patch(
+  "/appointments/:id/queue",
+  authorize("DOCTOR"),
+  updateAppointmentQueue
 );
 
 

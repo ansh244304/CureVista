@@ -5,6 +5,9 @@ import { prisma } from "../config/Prisma";
 import {
     getAdminDashboardService,
     getDoctorDashboardService,
+    getDoctorDashboardByUserService,
+    getHospitalByAdminService,
+    getHospitalDashboardService,
     getPatientDashboardService,
 } from "../services/dashboard.services";
 
@@ -19,6 +22,32 @@ export const getAdminDashboard = async (
 
         return res.status(200).json({
             success: true,
+            dashboard,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getHospitalDashboard = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+
+        const hospital = await getHospitalByAdminService(
+            req.user!.id
+        );
+
+        const dashboard = await getHospitalDashboardService(
+            hospital.id
+        );
+
+        return res.status(200).json({
+            success: true,
+            hospital,
             dashboard,
         });
 
@@ -70,6 +99,27 @@ export const getDoctorDashboard = async (
     }
 };
 
+export const getDoctorDashboardSelf = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+
+        const dashboard = await getDoctorDashboardByUserService(
+            req.user!.id
+        );
+
+        return res.status(200).json({
+            success: true,
+            dashboard,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const getPatientDashboard = async (
     req: AuthRequest,
     res: Response,
@@ -89,6 +139,27 @@ export const getPatientDashboard = async (
 
         const dashboard = await getPatientDashboardService(
             userId
+        );
+
+        return res.status(200).json({
+            success: true,
+            dashboard,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getPatientDashboardSelf = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+
+        const dashboard = await getPatientDashboardService(
+            req.user!.id
         );
 
         return res.status(200).json({

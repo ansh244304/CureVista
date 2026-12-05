@@ -44,7 +44,9 @@ router.post("/hospitals", auth_middlewares_1.authMiddleware, (0, role_middleware
  *       403:
  *         description: Access denied.
  */
-router.get("/hospitals", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT"), hospital_controllers_1.getAllHospitals);
+router.get("/hospitals", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"), hospital_controllers_1.getAllHospitals);
+router.get("/hospitals/my", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("HOSPITAL_ADMIN"), hospital_controllers_1.getMyHospital);
+router.patch("/hospitals/:id/admin", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN"), hospital_controllers_1.assignHospitalAdmin);
 /**
  * @swagger
  * /hospitals/{id}:
@@ -69,7 +71,7 @@ router.get("/hospitals", auth_middlewares_1.authMiddleware, (0, role_middlewares
  *       404:
  *         description: Hospital not found.
  */
-router.get("/hospitals/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT"), hospital_controllers_1.getHospitalById);
+router.get("/hospitals/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "DOCTOR", "PATIENT", "HOSPITAL_ADMIN"), hospital_controllers_1.getHospitalById);
 /**
  * @swagger
  * /hospitals/{id}:
@@ -96,7 +98,7 @@ router.get("/hospitals/:id", auth_middlewares_1.authMiddleware, (0, role_middlew
  *       404:
  *         description: Hospital not found.
  */
-router.put("/hospitals/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN"), hospital_controllers_1.updateHospital);
+router.put("/hospitals/:id", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("ADMIN", "HOSPITAL_ADMIN"), hospital_controllers_1.updateHospital);
 /**
  * @swagger
  * /hospitals/{id}:

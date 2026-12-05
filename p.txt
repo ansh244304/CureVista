@@ -1,2 +1,0 @@
-npx prisma migrate dev --name add_patient_medical_fields
-npx prisma generate

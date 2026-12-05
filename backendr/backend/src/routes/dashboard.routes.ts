@@ -3,7 +3,10 @@ import { Router } from "express";
 import {
     getAdminDashboard,
     getDoctorDashboard,
+    getDoctorDashboardSelf,
+    getHospitalDashboard,
     getPatientDashboard,
+    getPatientDashboardSelf,
 } from "../controllers/dashboard.controllers";
 
 import { authMiddleware } from "../middlewares/auth.middlewares";
@@ -38,6 +41,27 @@ router.get(
     authMiddleware,
     authorize("ADMIN"),
     getAdminDashboard
+);
+
+router.get(
+    "/dashboard/hospital",
+    authMiddleware,
+    authorize("HOSPITAL_ADMIN"),
+    getHospitalDashboard
+);
+
+router.get(
+    "/dashboard/doctor",
+    authMiddleware,
+    authorize("DOCTOR"),
+    getDoctorDashboardSelf
+);
+
+router.get(
+    "/dashboard/patient",
+    authMiddleware,
+    authorize("PATIENT"),
+    getPatientDashboardSelf
 );
 
 /**

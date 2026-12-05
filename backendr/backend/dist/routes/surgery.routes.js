@@ -2,8 +2,16 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const surgery_controller_1 = require("../controllers/surgery.controller");
+const surgeryBooking_controller_1 = require("../controllers/surgeryBooking.controller");
 const auth_middlewares_1 = require("../middlewares/auth.middlewares");
+const role_middlewares_1 = require("../middlewares/role.middlewares");
 const router = (0, express_1.Router)();
+router.post("/surgeries/book", auth_middlewares_1.authMiddleware, surgeryBooking_controller_1.createSurgeryBooking);
+router.post("/surgeries/book/verify", auth_middlewares_1.authMiddleware, surgeryBooking_controller_1.verifySurgeryBooking);
+router.get("/surgeries/bookings/my", auth_middlewares_1.authMiddleware, surgeryBooking_controller_1.getMySurgeryBookings);
+router.patch("/surgeries/bookings/:bookingId/cancel", auth_middlewares_1.authMiddleware, surgeryBooking_controller_1.cancelSurgeryBooking);
+router.get("/surgeries/bookings/hospital", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("HOSPITAL_ADMIN"), surgeryBooking_controller_1.getHospitalSurgeryBookings);
+router.patch("/surgeries/bookings/:bookingId/status", auth_middlewares_1.authMiddleware, (0, role_middlewares_1.authorize)("HOSPITAL_ADMIN"), surgeryBooking_controller_1.updateSurgeryBookingStatus);
 router.get("/surgeries", auth_middlewares_1.authMiddleware, surgery_controller_1.getAllSurgeries);
 router.get("/surgeries/:id", auth_middlewares_1.authMiddleware, surgery_controller_1.getSurgeryById);
 router.get("/surgeries/:id/compare", auth_middlewares_1.authMiddleware, surgery_controller_1.compareSurgery);

@@ -1,8 +1,9 @@
 // src/services/appointment.services.ts
 
 import { prisma } from "../config/Prisma";
-import { Prisma } from "@prisma/client";
+import { Prisma, QueueStatus } from "@prisma/client";
 import { sendAppointmentBookedEmail } from "./email.services";
+import { AppError } from "../utils/AppError";
 
 
 // ==========================================
@@ -406,6 +407,114 @@ export const getDoctorAppointmentsService = async (
   });
 
 };
+// ==========================================
+// GET HOSPITAL APPOINTMENTS
+// ==========================================
+
+export const getHospitalAppointmentsService = async (
+  hospitalId: string
+) => {
+
+  return await prisma.appointment.findMany({
+
+    where: {
+      doctor: {
+        hospitalId,
+      },
+    },
+
+    include: {
+
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+
+      doctor: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      videoSession: true,
+    },
+
+    orderBy: {
+      date: "asc",
+    },
+  });
+};
+
+// ==========================================
+// UPDATE APPOINTMENT QUEUE
+// ==========================================
+
+export const updateAppointmentQueueService = async (
+  id: string,
+  userId: string,
+  data: {
+    queueNumber?: number | null;
+    queueStatus?: QueueStatus;
+  }
+) => {
+
+  const appointment = await prisma.appointment.findUnique({
+    where: { id },
+    include: {
+      doctor: {
+        select: { userId: true },
+      },
+    },
+  });
+
+  if (!appointment) {
+    throw new AppError("Appointment not found", 404);
+  }
+
+  if (appointment.doctor.userId !== userId) {
+    throw new AppError(
+      "You can only update your own appointments",
+      403
+    );
+  }
+
+  return await prisma.appointment.update({
+    where: { id },
+    data,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+      doctor: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+      },
+    },
+  });
+};
+
 // ==========================================
 // UPDATE APPOINTMENT
 // ==========================================

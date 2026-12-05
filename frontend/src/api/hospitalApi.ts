@@ -29,6 +29,57 @@ export interface HospitalResponse {
 }
 
 
+export interface HospitalDashboardStats {
+  totalDoctors: number;
+  totalPatients: number;
+  totalAppointments: number;
+  pendingAppointments: number;
+  confirmedAppointments: number;
+  totalSurgeryBookings: number;
+  completedSurgeryBookings: number;
+  surgeryRevenue: number;
+}
+
+
+export interface HospitalDashboardResponse {
+  success: boolean;
+
+  hospital: Hospital;
+
+  dashboard: HospitalDashboardStats;
+}
+
+
+// ===============================
+// GET MY HOSPITAL
+// HOSPITAL ADMIN
+// ===============================
+
+export const getMyHospital =
+  async (): Promise<HospitalResponse> => {
+
+    const response =
+      await api.get("/hospitals/my");
+
+    return response.data;
+  };
+
+
+// ===============================
+// GET HOSPITAL DASHBOARD
+// HOSPITAL ADMIN
+// ===============================
+
+export const getHospitalDashboard =
+  async (): Promise<HospitalDashboardResponse> => {
+
+    const response =
+      await api.get("/dashboard/hospital");
+
+    return response.data;
+  };
+
+
 // ===============================
 // GET ALL HOSPITALS
 // ===============================

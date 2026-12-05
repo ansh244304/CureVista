@@ -1,10 +1,11 @@
 "use strict";
 // src/controllers/appointment.controllers.ts
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getDoctorAppointments = exports.getMyAppointments = exports.deleteAppointment = exports.updateAppointment = exports.getAppointmentById = exports.getAllAppointments = exports.getDoctorsByHospital = exports.createAppointment = void 0;
+exports.updateAppointmentQueue = exports.getHospitalAppointments = exports.getDoctorAppointments = exports.getMyAppointments = exports.deleteAppointment = exports.updateAppointment = exports.getAppointmentById = exports.getAllAppointments = exports.getDoctorsByHospital = exports.createAppointment = void 0;
 const appointment_schema_1 = require("../schemas/appointment.schema");
 const appointment_services_1 = require("../services/appointment.services");
 const AppError_1 = require("../utils/AppError");
+const hospital_services_1 = require("../services/hospital.services");
 const Prisma_1 = require("../config/Prisma");
 // ==========================================
 // CREATE APPOINTMENT
@@ -202,3 +203,72 @@ const getDoctorAppointments = async (req, res, next) => {
     }
 };
 exports.getDoctorAppointments = getDoctorAppointments;
+// ==========================================
+// GET HOSPITAL APPOINTMENTS
+// HOSPITAL ADMIN
+// ==========================================
+const getHospitalAppointments = async (req, res, next) => {
+    try {
+        if (!req.user?.id) {
+            throw new AppError_1.AppError("Unauthorized", 401);
+        }
+        const hospitalId = await (0, hospital_services_1.getAssignedHospitalIdService)(req.user.id);
+        const appointments = await (0, appointment_services_1.getHospitalAppointmentsService)(hospitalId);
+        return res.status(200).json({
+            success: true,
+            count: appointments.length,
+            appointments,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getHospitalAppointments = getHospitalAppointments;
+// ==========================================
+// UPDATE APPOINTMENT QUEUE
+// DOCTOR
+// ==========================================
+const updateAppointmentQueue = async (req, res, next) => {
+    try {
+        if (!req.user?.id) {
+            throw new AppError_1.AppError("Unauthorized", 401);
+        }
+        const { queueNumber, queueStatus } = req.body;
+        const data = {};
+        if (queueNumber !== undefined) {
+            if (queueNumber !== null &&
+                (!Number.isInteger(queueNumber) ||
+                    queueNumber < 1)) {
+                throw new AppError_1.AppError("Queue number must be a positive integer", 400);
+            }
+            data.queueNumber = queueNumber;
+        }
+        if (queueStatus !== undefined) {
+            const allowedStatuses = [
+                "WAITING",
+                "IN_PROGRESS",
+                "COMPLETED",
+                "CANCELLED",
+            ];
+            if (!allowedStatuses.includes(queueStatus)) {
+                throw new AppError_1.AppError("Invalid queue status", 400);
+            }
+            data.queueStatus = queueStatus;
+        }
+        if (data.queueNumber === undefined &&
+            data.queueStatus === undefined) {
+            throw new AppError_1.AppError("queueNumber or queueStatus is required", 400);
+        }
+        const appointment = await (0, appointment_services_1.updateAppointmentQueueService)(req.params.id, req.user.id, data);
+        return res.status(200).json({
+            success: true,
+            message: "Appointment queue updated successfully",
+            appointment,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.updateAppointmentQueue = updateAppointmentQueue;

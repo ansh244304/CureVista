@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
 
-import { Activity, Hospital, Lock, Mail, ShieldCheck, Stethoscope, User, Users } from "lucide-react";
+import { Hospital, Lock, Mail, ShieldCheck, Stethoscope, User, Users } from "lucide-react";
 
 import { signup } from "../../api/authApi";
 import { Field, Input } from "../../components/ui/Input";
@@ -67,13 +67,8 @@ export default function SignupPage() {
         <div className="w-full max-w-md">
           {/* MOBILE LOGO */}
 
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_6px_16px_-6px_rgba(13,148,136,0.6)]">
-              <Activity className="h-5 w-5 text-white" strokeWidth={2.4} />
-            </span>
-            <span className="font-display text-[21px] font-extrabold tracking-tight text-navy-900">
-              Cure<span className="text-brand-600">Vista</span>
-            </span>
+          <div className="mb-8 flex items-center lg:hidden">
+            <img src="/curevista-logo.png" alt="CureVista" className="h-12 w-auto object-contain" />
           </div>
 
           <div className="mb-8">
@@ -184,14 +179,8 @@ function NetworkPanel() {
 
       {/* LOGO */}
 
-      <div className="relative flex items-center gap-2.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 shadow-[0_6px_16px_-6px_rgba(13,148,136,0.7)]">
-          <Activity className="h-5 w-5 text-white" strokeWidth={2.4} />
-        </span>
-
-        <span className="font-display text-2xl font-extrabold tracking-tight text-white">
-          Cure<span className="text-brand-300">Vista</span>
-        </span>
+      <div className="relative flex items-center">
+        <img src="/curevista-logo.png" alt="CureVista" className="h-14 w-auto object-contain" />
       </div>
 
       {/* NETWORK SCENE */}

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPatientDashboard = exports.getDoctorDashboard = exports.getAdminDashboard = void 0;
+exports.getPatientDashboardSelf = exports.getPatientDashboard = exports.getDoctorDashboardSelf = exports.getDoctorDashboard = exports.getHospitalDashboard = exports.getAdminDashboard = void 0;
 const Prisma_1 = require("../config/Prisma");
 const dashboard_services_1 = require("../services/dashboard.services");
 const getAdminDashboard = async (req, res, next) => {
@@ -16,6 +16,21 @@ const getAdminDashboard = async (req, res, next) => {
     }
 };
 exports.getAdminDashboard = getAdminDashboard;
+const getHospitalDashboard = async (req, res, next) => {
+    try {
+        const hospital = await (0, dashboard_services_1.getHospitalByAdminService)(req.user.id);
+        const dashboard = await (0, dashboard_services_1.getHospitalDashboardService)(hospital.id);
+        return res.status(200).json({
+            success: true,
+            hospital,
+            dashboard,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getHospitalDashboard = getHospitalDashboard;
 const getDoctorDashboard = async (req, res, next) => {
     try {
         const { doctorId } = req.params;
@@ -47,6 +62,19 @@ const getDoctorDashboard = async (req, res, next) => {
     }
 };
 exports.getDoctorDashboard = getDoctorDashboard;
+const getDoctorDashboardSelf = async (req, res, next) => {
+    try {
+        const dashboard = await (0, dashboard_services_1.getDoctorDashboardByUserService)(req.user.id);
+        return res.status(200).json({
+            success: true,
+            dashboard,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getDoctorDashboardSelf = getDoctorDashboardSelf;
 const getPatientDashboard = async (req, res, next) => {
     try {
         const { userId } = req.params;
@@ -68,3 +96,16 @@ const getPatientDashboard = async (req, res, next) => {
     }
 };
 exports.getPatientDashboard = getPatientDashboard;
+const getPatientDashboardSelf = async (req, res, next) => {
+    try {
+        const dashboard = await (0, dashboard_services_1.getPatientDashboardService)(req.user.id);
+        return res.status(200).json({
+            success: true,
+            dashboard,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getPatientDashboardSelf = getPatientDashboardSelf;

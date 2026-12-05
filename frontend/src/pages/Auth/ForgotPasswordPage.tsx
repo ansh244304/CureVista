@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowLeft, KeyRound, Mail, Send } from "lucide-react";
+import { ArrowLeft, KeyRound, Mail, Send } from "lucide-react";
 import { requestPasswordReset } from "../../api/authApi";
 import axios from "axios";
 
@@ -50,13 +50,8 @@ function AuthShell({ title, subtitle, icon, children }: { title: string; subtitl
   return (
     <main className="cv-fade-in flex min-h-screen items-center justify-center bg-gradient-to-b from-brand-50/70 to-white px-6 py-16">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_6px_16px_-6px_rgba(13,148,136,0.6)]">
-            <Activity className="h-5 w-5 text-white" strokeWidth={2.4} />
-          </span>
-          <span className="font-display text-[21px] font-extrabold tracking-tight text-navy-900">
-            Cure<span className="text-brand-600">Vista</span>
-          </span>
+        <div className="mb-8 flex justify-center">
+          <img src="/curevista-logo.png" alt="CureVista" className="h-12 w-auto object-contain" />
         </div>
 
         <div className="cv-card p-8">

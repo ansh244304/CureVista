@@ -23,11 +23,13 @@ model User {
   medicalReports MedicalReport[]
   patient        Patient?
   payments       Payment[]
+  surgeryBookings SurgeryBooking[]
   reviews        Review[]
   accounts       Account[]
   sessions       Session[]
   patientConvos  Conversation[] @relation("PatientConversations")
   doctorConvos   Conversation[] @relation("DoctorConversations")
+  managedHospital     Hospital?   @relation("HospitalAdmin")
 
   @@map("user")
 }
@@ -69,6 +71,9 @@ model Hospital {
   website     String?
   doctors     Doctor[]
   surgeries   HospitalSurgery[]
+  surgeryBookings SurgeryBooking[]
+  adminId     String?           @unique
+  admin       User?             @relation("HospitalAdmin", fields: [adminId], references: [id], onDelete: SetNull)
 }
 
 model Doctor {
@@ -107,6 +112,7 @@ model Surgery {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   hospitals   HospitalSurgery[]
+  bookings    SurgeryBooking[]
 }
 
 model HospitalSurgery {
@@ -136,10 +142,14 @@ model Appointment {
   doctorId       String
   appointmentFee Float
   reason         String?
+  queueNumber    Int?
+  queueStatus    QueueStatus?
   doctor         Doctor            @relation(fields: [doctorId], references: [id])
   user           User              @relation(fields: [userId], references: [id])
   payment        Payment?
   videoSession   VideoSession?
+
+  @@index([doctorId, date])
 }
 
 model Payment {
@@ -163,6 +173,29 @@ model Payment {
 
   @@index([userId])
   @@index([doctorId])
+}
+
+model SurgeryBooking {
+  id                String               @id @default(uuid())
+  orderId           String               @unique
+  razorpayPaymentId String?              @unique
+  signature         String?
+  amount            Float
+  status            SurgeryBookingStatus @default(PENDING)
+  date              DateTime
+  notes             String?
+  userId            String
+  surgeryId         String
+  hospitalId        String
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  surgery           Surgery              @relation(fields: [surgeryId], references: [id])
+  hospital          Hospital             @relation(fields: [hospitalId], references: [id])
+
+  @@index([userId])
+  @@index([surgeryId])
+  @@index([hospitalId])
 }
 
 model MedicalReport {
@@ -291,6 +324,14 @@ enum Role {
   PATIENT
   ADMIN
   DOCTOR
+  HOSPITAL_ADMIN
+}
+
+enum QueueStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
 }
 
 enum AppointmentStatus {
@@ -303,5 +344,13 @@ enum AppointmentStatus {
 enum PaymentStatus {
   PENDING
   SUCCESS
+  FAILED
+}
+
+enum SurgeryBookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
   FAILED
 }

@@ -1,10 +1,7 @@
-// src/controllers/appointment.controllers.ts
+﻿// src/controllers/appointment.controllers.ts
 
-import {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import { Request, Response, NextFunction } from "express";
+import { QueueStatus } from "@prisma/client";
 
 import {
   createAppointmentSchema,
@@ -19,9 +16,13 @@ import {
   deleteAppointmentService,
   getMyAppointmentsService,
   getDoctorAppointmentsService,
+  getHospitalAppointmentsService,
+  updateAppointmentQueueService,
 } from "../services/appointment.services";
 
 import { AppError } from "../utils/AppError";
+
+import { getAssignedHospitalIdService } from "../services/hospital.services";
 
 import { prisma } from "../config/Prisma";
 
@@ -446,6 +447,144 @@ export const getDoctorAppointments = async (
         appointments.length,
 
       appointments,
+
+    });
+
+  } catch (error) {
+
+    next(error);
+
+  }
+};
+
+
+// ==========================================
+// GET HOSPITAL APPOINTMENTS
+// HOSPITAL ADMIN
+// ==========================================
+
+export const getHospitalAppointments = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+
+    if (!req.user?.id) {
+      throw new AppError("Unauthorized", 401);
+    }
+
+    const hospitalId = await getAssignedHospitalIdService(
+      req.user.id
+    );
+
+    const appointments =
+      await getHospitalAppointmentsService(
+        hospitalId
+      );
+
+    return res.status(200).json({
+
+      success: true,
+
+      count:
+        appointments.length,
+
+      appointments,
+
+    });
+
+  } catch (error) {
+
+    next(error);
+
+  }
+};
+
+
+// ==========================================
+// UPDATE APPOINTMENT QUEUE
+// DOCTOR
+// ==========================================
+
+export const updateAppointmentQueue = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+
+    if (!req.user?.id) {
+      throw new AppError("Unauthorized", 401);
+    }
+
+    const { queueNumber, queueStatus } = req.body;
+
+    const data: {
+      queueNumber?: number | null;
+      queueStatus?: QueueStatus;
+    } = {};
+
+    if (queueNumber !== undefined) {
+
+      if (
+        queueNumber !== null &&
+        (!Number.isInteger(queueNumber) ||
+          queueNumber < 1)
+      ) {
+        throw new AppError(
+          "Queue number must be a positive integer",
+          400
+        );
+      }
+
+      data.queueNumber = queueNumber;
+    }
+
+    if (queueStatus !== undefined) {
+
+      const allowedStatuses = [
+        "WAITING",
+        "IN_PROGRESS",
+        "COMPLETED",
+        "CANCELLED",
+      ];
+
+      if (!allowedStatuses.includes(queueStatus)) {
+        throw new AppError(
+          "Invalid queue status",
+          400
+        );
+      }
+
+      data.queueStatus = queueStatus as QueueStatus;
+    }
+
+    if (
+      data.queueNumber === undefined &&
+      data.queueStatus === undefined
+    ) {
+      throw new AppError(
+        "queueNumber or queueStatus is required",
+        400
+      );
+    }
+
+    const appointment =
+      await updateAppointmentQueueService(
+        req.params.id,
+        req.user.id,
+        data
+      );
+
+    return res.status(200).json({
+
+      success: true,
+
+      message:
+        "Appointment queue updated successfully",
+
+      appointment,
 
     });
 

@@ -23,6 +23,7 @@ import useDoctors from "../hooks/useDoctors";
 import useHospitals from "../hooks/useHospitals";
 import useSurgeries from "../hooks/useSurgeries";
 import { formatCurrency } from "../utils/formatCurrency";
+import DnaHelix from "../components/ui/DnaHelix";
 import { SectionHeading } from "../components/ui/SectionHeading";
 
 const STATS = [
@@ -233,7 +234,10 @@ export default function HomePage() {
 
           {/* Hero visual */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="cv-card relative overflow-hidden p-6 sm:p-7">
+            <div className="pointer-events-none absolute -inset-x-12 -top-20 -bottom-10 z-0 hidden md:block" aria-hidden="true">
+              <DnaHelix className="h-full w-full opacity-90" />
+            </div>
+            <div className="cv-card relative z-10 overflow-hidden p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="cv-eyebrow">Care dashboard</p>

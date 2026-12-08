@@ -10,11 +10,12 @@ import {
   ShieldCheck,
   UserRound,
   CheckCircle2,
+  CalendarDays,
+  Video,
 } from "lucide-react";
 
 import { createPaymentOrder, verifyPayment } from "../../api/paymentApi";
 
-import { PageHeader } from "../../components/ui/SectionHeading";
 import { Field, Input, Textarea } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 
@@ -144,20 +145,36 @@ export default function BookAppointmentPage() {
   };
 
   return (
-    <div className="cv-fade-in">
-      <PageHeader
-        eyebrow="Appointment"
-        title="Pay & Book Appointment"
-        subtitle="Choose your preferred date and provide information for the doctor."
-      />
+    <div className="cv-fade-in min-h-[calc(100vh-5rem)] bg-slate-50">
+      {!success && (
+        <section className="border-b border-slate-200 bg-gradient-to-br from-brand-50 via-white to-white">
+          <div className="cv-container py-8 sm:py-10">
+            <div className="mx-auto flex max-w-5xl flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="cv-eyebrow mb-2">Appointment booking</p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                  Book your consultation
+                </h1>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+                  Choose a time that works for you and share anything the doctor should know.
+                </p>
+              </div>
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-100 bg-white/80 px-3.5 py-2 text-xs font-medium text-slate-600 shadow-sm">
+                <ShieldCheck className="h-4 w-4 text-brand-600" />
+                Secure checkout
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
-      <div className="cv-container py-10 sm:py-14">
+      <div className="cv-container max-w-5xl py-7 sm:py-10">
         {success ? (
           /* ================================= */
           /* SUCCESS */
           /* ================================= */
 
-          <div className="cv-card mx-auto max-w-xl text-center">
+          <div className="cv-card mx-auto max-w-xl p-6 text-center sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
               <CheckCircle2 className="h-9 w-9" />
             </div>
@@ -205,89 +222,94 @@ export default function BookAppointmentPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-5">
+          <div className="grid items-start gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6">
             {/* ================================= */}
             {/* DOCTOR SUMMARY */}
             {/* ================================= */}
 
-            <div className="lg:col-span-2">
-              <div className="cv-card">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
-                    <UserRound className="h-7 w-7" />
+            <aside className="lg:sticky lg:top-6">
+              <div className="cv-card overflow-hidden p-5 sm:p-6">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    <Video className="h-6 w-6" />
                   </div>
-
-                  <div>
-                    <h2 className="font-bold text-slate-900">
-                      Doctor Consultation
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                      Booking summary
+                    </p>
+                    <h2 className="mt-1 text-lg font-bold text-slate-900">
+                      Doctor consultation
                     </h2>
-                    <p className="text-sm text-slate-500">
-                      Video consultation with your doctor
+                    <p className="mt-1 text-sm text-slate-500">
+                      Video visit with your doctor
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3 border-t border-slate-100 pt-6 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Doctor ID</span>
-                    <span className="font-medium text-slate-700">
-                      {doctorId}
-                    </span>
+                <div className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm">
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <CalendarDays className="h-4 w-4 shrink-0 text-brand-600" />
+                    <span>Select your preferred date and time</span>
                   </div>
-
                   {hospitalName && (
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-start justify-between gap-4 border-t border-slate-100 pt-3">
                       <span className="shrink-0 text-slate-500">Hospital</span>
-                      <span className="text-right font-medium text-slate-700">
+                      <span className="text-right font-medium text-slate-800">
                         {hospitalName}
                       </span>
                     </div>
                   )}
+                </div>
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Consultation type</span>
-                    <span className="font-medium text-slate-700">Video</span>
+                <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2 text-slate-600">
+                      <IndianRupee className="h-4 w-4 text-brand-600" />
+                      Platform booking fee
+                    </span>
+                    <span className="font-semibold text-slate-900">₹5</span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
+                    <span className="text-sm font-semibold text-slate-800">Due now</span>
+                    <span className="text-xl font-bold tracking-tight text-slate-900">₹5</span>
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600">
-                    <IndianRupee className="h-5 w-5" />
-                  </div>
-
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      CureVista Booking Fee
-                    </p>
-                    <p className="text-sm text-slate-500">
-                      ₹5 platform booking charge
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-                  <ShieldCheck className="h-4 w-4" />
-                  Secure payment powered by Razorpay.
+                <p className="mt-4 flex items-center gap-2 text-xs leading-5 text-slate-500">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-brand-600" />
+                  Your payment is securely processed by Razorpay.
                 </p>
               </div>
-            </div>
+            </aside>
 
             {/* ================================= */}
             {/* BOOKING FORM */}
             {/* ================================= */}
 
-            <div className="lg:col-span-3">
-              <div className="cv-card">
+            <section aria-labelledby="appointment-details-heading">
+              <div className="cv-card p-5 sm:p-7">
+                <div className="mb-6">
+                  <h2 id="appointment-details-heading" className="text-lg font-bold text-slate-900">
+                    Appointment details
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Add a date, time, and a short note for your doctor.
+                  </p>
+                </div>
                 {error && (
-                  <div className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+                  <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {error}
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
                   {/* DATE */}
 
-                  <Field label="Appointment Date & Time" htmlFor="date">
+                  <Field
+                    label="Appointment date & time"
+                    htmlFor="date"
+                    hint="Choose a time when you can take the call without interruption."
+                  >
                     <Input
                       id="date"
                       type="datetime-local"
@@ -311,10 +333,10 @@ export default function BookAppointmentPage() {
 
                   {/* NOTES */}
 
-                  <Field label="Additional Notes" htmlFor="notes">
+                  <Field label="Additional notes (optional)" htmlFor="notes">
                     <Textarea
                       id="notes"
-                      rows={4}
+                      rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Any additional information..."
@@ -323,11 +345,11 @@ export default function BookAppointmentPage() {
 
                   {/* FEE SUMMARY */}
 
-                  <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
                     <span className="text-sm font-medium text-slate-600">
                       Total payable now
                     </span>
-                    <span className="text-lg font-bold text-slate-900">₹5</span>
+                    <span className="text-lg font-bold tracking-tight text-slate-900">₹5</span>
                   </div>
 
                   {/* BUTTON */}
@@ -336,15 +358,15 @@ export default function BookAppointmentPage() {
                     type="submit"
                     size="lg"
                     disabled={loading}
-                    className="w-full"
+                    className="w-full rounded-xl"
                   >
                     <Clock className="h-5 w-5" />
 
-                    {loading ? "Opening Payment..." : "Pay & Book Appointment"}
+                    {loading ? "Opening secure payment..." : "Continue to payment"}
                   </Button>
                 </form>
               </div>
-            </div>
+            </section>
           </div>
         )}
       </div>
